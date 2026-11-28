@@ -39,6 +39,15 @@ const SPRITES_PEQUENOS := {
 	"terra": preload("res://sprites/beasts/terra/little/idle/beast_terra_little_idle.png"),
 	"venenum": preload("res://sprites/beasts/venenum/little/idle/beast_venenum_little_idle.png"),
 }
+const SPRITES_MEDIANOS := {
+	"natura": preload("res://sprites/beasts/natura/medium/idle/beast_natura_medium_idle.png"),
+	"aqua": preload("res://sprites/beasts/aqua/medium/idle/beast_aqua_medium_idle.png"),
+	"electricitas": preload("res://sprites/beasts/electricitas/medium/idle/beast_electricitas_medium_idle.png"),
+	"flamma": preload("res://sprites/beasts/flamma/medium/idle/beast_flamma_medium_idle.png"),
+	"glacies": preload("res://sprites/beasts/glacies/medium/idle/beast_glacies_medium_idle.png"),
+	"terra": preload("res://sprites/beasts/terra/medium/idle/beast_terra_medium_idle.png"),
+	"venenum": preload("res://sprites/beasts/venenum/medium/idle/beast_venenum_medium_idle.png"),
+}
 const SPRITE_FLAMMA_GRANDE = preload("res://sprites/beasts/flamma/big/idle/beast_flamma_big_idle.png")
 const DURACION_FOTOGRAMA := 0.25
 const ESCALA_SPRITE_ANIMADO := 2.0
@@ -250,6 +259,8 @@ func _aplicar_sprite():
 		sprite.scale = escala_sprite_base
 	else:
 		var tira: Texture2D = SPRITES_PEQUENOS.get(tipo)
+		if tamano == "mediano":
+			tira = SPRITES_MEDIANOS.get(tipo)
 		if tipo == "flamma" and tamano == "grande":
 			tira = SPRITE_FLAMMA_GRANDE
 		if tira != null:
