@@ -66,10 +66,10 @@ func emitir(tipo: String, punto: Vector2, clima := false, area := Vector2.ZERO):
 	var emisor: GPUParticles2D = _crear(tipo, datos) if libres.is_empty() else libres.pop_back()
 	emisor.position = to_local(punto)
 	emisor.visibility_rect = Rect2(-area - Vector2(320, 420), (area + Vector2(320, 420)) * 2.0)
-	var material := emisor.process_material as ParticleProcessMaterial
+	var mat := emisor.process_material as ParticleProcessMaterial
 	if tipo == "ventisca":
-		material.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-		material.emission_box_extents = Vector3(area.x, area.y, 1)
+		mat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+		mat.emission_box_extents = Vector3(area.x, area.y, 1)
 	emisor.speed_scale = 1.0 / Engine.time_scale
 	emisor.show()
 	emisor.restart()
@@ -100,35 +100,35 @@ func _crear(tipo: String, datos: Array) -> GPUParticles2D:
 	emisor.one_shot = true
 	emisor.local_coords = false
 	emisor.explosiveness = 0.86
-	var material := ParticleProcessMaterial.new()
-	material.particle_flag_disable_z = true
-	material.gravity = Vector3(datos[4].x, datos[4].y, 0)
-	material.direction = Vector3(0, -1, 0)
-	material.spread = 180.0
+	var mat := ParticleProcessMaterial.new()
+	mat.particle_flag_disable_z = true
+	mat.gravity = Vector3(datos[4].x, datos[4].y, 0)
+	mat.direction = Vector3(0, -1, 0)
+	mat.spread = 180.0
 	match tipo:
 		"geiser":
-			material.spread = 21.0
+			mat.spread = 21.0
 			emisor.explosiveness = 0.44
-		"erupcion": material.spread = 47.0
+		"erupcion": mat.spread = 47.0
 		"ventisca":
-			material.direction = Vector3(1, 0.26, 0)
-			material.spread = 14.0
+			mat.direction = Vector3(1, 0.26, 0)
+			mat.spread = 14.0
 			emisor.explosiveness = 0.44
-		"ascuas": material.spread = 45.0
-	material.initial_velocity_min = datos[5] * 0.36
-	material.initial_velocity_max = datos[5]
-	material.scale_min = datos[6] * 0.45
-	material.scale_max = datos[6]
-	material.angle_min = -180.0
-	material.angle_max = 180.0
+		"ascuas": mat.spread = 45.0
+	mat.initial_velocity_min = datos[5] * 0.36
+	mat.initial_velocity_max = datos[5]
+	mat.scale_min = datos[6] * 0.45
+	mat.scale_max = datos[6]
+	mat.angle_min = -180.0
+	mat.angle_max = 180.0
 	var colores := Gradient.new()
 	colores.offsets = PackedFloat32Array([0.0, 0.39, 1.0])
 	var borde := Color(datos[3])
 	colores.colors = PackedColorArray([Color(datos[2]), Color(borde, 0.75), Color(borde, 0)])
 	var rampa := GradientTexture1D.new()
 	rampa.gradient = colores
-	material.color_ramp = rampa
-	emisor.process_material = material
+	mat.color_ramp = rampa
+	emisor.process_material = mat
 	add_child(emisor)
 	return emisor
 

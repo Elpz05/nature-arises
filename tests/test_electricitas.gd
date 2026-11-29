@@ -58,7 +58,7 @@ func _run():
 	_check(level.gotas == 0 and tower.vida == 600 and tower.obtener_estadisticas().radio == 224.0 and tower.obtener_estadisticas().objetivos == 7, "Large upgrade costs 8 with 600 HP, range 3.5 and seven targets")
 	tower.temporizador.stop()
 	level._mostrar_info_torre(cell)
-	_check(level.tooltip.text.contains("Encadena hasta 7 bestias"), "Inspection describes chaining")
+	_check(level.hud.resumen_torre.text.contains("Encadena hasta 7 bestias"), "Inspection describes chaining")
 	_check(not level._plantar(Vector2i(6, 4), 4), "Electricitas cannot plant on roads")
 	for size in ["pequeno", "mediano", "grande"]:
 		tower._aplicar_tamano(size)

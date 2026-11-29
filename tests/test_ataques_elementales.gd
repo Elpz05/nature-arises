@@ -37,7 +37,7 @@ func _run():
 	level.set_physics_process(false)
 	level.clima = "despejado"
 	_check(level.hud.ATAQUES_ACTIVOS.size() == 7 and level.cargas[6] == 2, "Lab enables seven spells and gives Venenum two whole charges")
-	_check(level.hud.botones_ataque[6].text.contains("●●") and level.hud.botones_ataque[6].tooltip_text.contains("2/2"), "HUD displays whole Venenum charges as pips")
+	_check(level.hud.botones_ataque[6].get_node("Valor").text == "2/2" and not level.hud.botones_ataque[6].disabled, "HUD displays two available Venenum charges")
 	var immune := {"Natura": ["flamma", "venenum"], "Flamma": ["flamma", "aqua"], "Aqua": ["aqua"], "Terra": ["terra"], "Electricitas": ["electricitas"], "Glacies": ["glacies"], "Venenum": ["venenum"]}
 	for spell in immune:
 		for tipo in immune[spell]:

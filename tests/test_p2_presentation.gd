@@ -210,7 +210,7 @@ func _run():
 	_check(con_fx == _proyectiles(false), "Presentation toggle preserves same-seed damage and RNG")
 	_natura_y_veneno()
 	_clima()
-	root.get_node("MusicaManager").player.stop()
+	root.get_node("MusicaManager").detener()
 	await process_frame
 	print("P2 presentation: " + ("PASS" if _errores == 0 else "FAIL (%d)" % _errores))
 	quit(_errores)

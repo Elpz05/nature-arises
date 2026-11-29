@@ -57,7 +57,7 @@ func _run():
 	_check(level.gotas == 0 and tower.vida == 1000 and tower.obtener_estadisticas().radio == 384.0 and tower.factor_lentitud == 0.7 and tower.obtener_estadisticas().veneno_segundo == 3.0, "Large costs 14 and supplies 1000 HP, range 6, poison 3 and slow 30 percent")
 	tower.temporizador.stop()
 	level._mostrar_info_torre(cell)
-	_check(level.tooltip.text.contains("Veneno: 3 HP/s durante 6.0 s") and level.tooltip.text.contains("Lentitud: 30%"), "Inspection describes both poison and slow")
+	_check(level.hud.resumen_torre.text.contains("Veneno 3 HP/s · 6.0 s") and level.hud.resumen_torre.text.contains("Lentitud 30%"), "Inspection describes both poison and slow")
 	_check(not level._plantar(Vector2i(6, 4), 6), "Venenum cannot grow on roads")
 	var target = _enemy(level, "aqua", 256.0)
 	var nearby = _enemy(level, "aqua", 240.0)

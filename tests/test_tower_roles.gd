@@ -44,8 +44,10 @@ func _run():
 		_check(level.gotas == 31, "Planting must charge 3 + 6 drops")
 		var fire = level.arboles_plantados[fire_cell]
 		var water = level.arboles_plantados[water_cell]
-		_check(fire.get_node("Arbol/Placeholder").color.r > 0.9, "Flamma must use its orange placeholder")
-		_check(water.get_node("Arbol/Placeholder").color.b > 0.9, "Aqua must use its blue placeholder")
+		for tower in [fire, water]:
+			var frame = tower.sprite.sprite_frames.get_frame_texture(&"idle_pequeno", 0)
+			var expected_path := "res://sprites/trees/%s/little/idle/tree_%s_little_idle.png" % [tower.elemento, tower.elemento]
+			_check(tower.sprite.animation == &"idle_pequeno" and frame is AtlasTexture and frame.atlas.resource_path == expected_path, "Elemental towers use their own animated small sprite")
 		for progress in [96.0, 128.0, 300.0]:
 			level._crear_espiritu("natura", "mediano", progress)
 		var target = level.ruta.get_child(0).get_child(0)

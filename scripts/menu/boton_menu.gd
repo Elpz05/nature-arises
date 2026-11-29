@@ -58,7 +58,6 @@ func _actualizar_visual() -> void:
 		tween.tween_property(self, "scale", escala_original, duracion)
 
 func _on_pressed() -> void:
-	print("Click en: ", name, " | sonido: ", sonido_click)
 	AudioUI.reproducir_click(sonido_click)
 
 func _forzar_salida_mouse() -> void:

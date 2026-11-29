@@ -55,7 +55,7 @@ func _run():
 	_check(level.gotas == 0 and tower.vida == 600 and tower.obtener_estadisticas().radio == 256.0 and tower.obtener_estadisticas().objetivos == 5, "Large Glacies costs 8 with 600 HP, four-cell range and five victims")
 	tower.temporizador.stop()
 	level._mostrar_info_torre(cell)
-	_check(level.tooltip.text.contains("Penetra hasta 5 bestias") and level.tooltip.text.contains("Congela 2.0 s"), "Inspection describes penetration and freeze")
+	_check(level.hud.resumen_torre.text.contains("Penetra 5") and level.hud.resumen_torre.text.contains("Congela 2.0 s"), "Inspection describes penetration and freeze")
 	_check(not level._plantar(Vector2i(6, 4), 5), "Glacies cannot plant on roads")
 	for cap in [3, 4, 5]:
 		var enemies: Array = []

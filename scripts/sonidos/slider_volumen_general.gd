@@ -4,7 +4,7 @@ extends HSlider
 
 func _ready() -> void:
 	var bus_idx = AudioServer.get_bus_index("Master")
-	value = db_to_linear(AudioServer.get_bus_volume_db(bus_idx))
+	set_value_no_signal(0.0 if AudioServer.is_bus_mute(bus_idx) else db_to_linear(AudioServer.get_bus_volume_db(bus_idx)))
 	_actualizar_label()
 
 func _on_value_changed(new_value: float) -> void:

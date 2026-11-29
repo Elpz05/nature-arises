@@ -15,6 +15,15 @@ func _check(condition: bool, message: String):
 		failures += 1
 		push_error(message)
 
+func _radiation_pulse(weather):
+	var before: int = weather.conteos.get("radiacion", 0)
+	weather.actualizar(weather.proximos.radiacion - weather.tiempo)
+	_check(weather.avisos.has("radiacion"), "Radiation must announce its pulse before dealing damage")
+	weather.presentar_avisos(0.0)
+	weather.presentar_avisos(weather.MINIMO_VISIBLE.radiacion)
+	weather.actualizar(weather.anticipaciones.radiacion)
+	_check(weather.conteos.get("radiacion", 0) == before + 1, "Each completed warning resolves one radiation pulse")
+
 func _run():
 	var save = root.get_node("Guardado")
 	var settings = root.get_node("Ajustes")
@@ -44,11 +53,11 @@ func _run():
 	var weather = level.gestor_clima
 	_check(not level._es_camino(FORMACION[2]) and not level._se_puede_plantar(Vector2i(7, 5), 0), "Aqua can use safe cisterns away from enemy traffic and dry-land trees cannot occupy them")
 	_check(natura.obtener_iconos_combate().has("proteccion_aqua") and not aqua.obtener_iconos_combate().has("proteccion_aqua"), "The Aqua badge marks orthogonal allies that receive protection")
-	weather.actualizar(8.0)
+	_radiation_pulse(weather)
 	_check(aqua.vida == 94 and natura.vida == 97 and venenum.vida == 500, "Radiation chips Aqua, its orthogonal neighbors take half, and Venenum is immune")
 	level._quitar_arbol(FORMACION[2])
 	_check(not natura.obtener_iconos_combate().has("proteccion_aqua"), "Removing Aqua clears its shield before the next pulse")
-	weather.actualizar(8.0)
+	_radiation_pulse(weather)
 	_check(natura.vida == 91, "Aqua protection ends when the supporting tree is removed")
 
 	var electrical: Path2D = level._ruta_para_tipo("electricitas")
@@ -72,17 +81,20 @@ func _run():
 	follower.free()
 
 	level.celda_torre_seleccionada = FORMACION[6]
-	level._actualizar_tooltip()
+	level._actualizar_inspeccion()
 	await process_frame
 	await process_frame
-	var board_top: int = level.FILAS_BLOQUEADAS * level.TAM_CELDA
 	var viewport := root.get_visible_rect()
-	for panel in [level.hud.barra, level.hud.panel_combate, level.panel_torre]:
+	var board: Rect2 = level.suelo.get_global_transform_with_canvas() * Rect2(Vector2(0, level.FILAS_BLOQUEADAS * level.TAM_CELDA), Vector2(level.ANCHO, level.ALTO - level.FILAS_BLOQUEADAS) * level.TAM_CELDA)
+	for panel in [level.hud.barra, level.hud.muelle, level.hud.panel_mejora]:
 		var bounds: Rect2 = panel.get_global_rect()
-		_check(viewport.encloses(bounds) and bounds.end.y <= board_top + 0.01, "HUD panels fit entirely in the reserved top rows: %s" % bounds)
-	_check(level.panel_torre.visible and level.tooltip.text.contains("Venenum"), "Tower inspection stays visible in the dock")
-	_check(not level.hud.punto_sobre_hud(level.suelo.map_to_local(level.celda_pozo)), "HUD never intercepts the central well")
-	_check(not level.hud.punto_sobre_hud(level.suelo.map_to_local(Vector2i(0, 16))) and not level.hud.punto_sobre_hud(level.suelo.map_to_local(Vector2i(29, 16))), "Both lower board corners remain unobstructed")
+		_check(viewport.grow(1.0).encloses(bounds), "HUD panels fit inside the viewport: %s" % bounds)
+		if panel != level.hud.panel_mejora:
+			_check(not bounds.intersects(board), "Docks stay outside the playable board")
+	_check(level.hud.panel_mejora.visible and level.hud.titulo_torre.text.contains("Venenum"), "Tower inspection identifies the selected Venenum")
+	var transform: Transform2D = level.suelo.get_global_transform_with_canvas()
+	_check(not level.hud.punto_sobre_hud(transform * level.suelo.map_to_local(level.celda_pozo)), "HUD never intercepts the central well")
+	_check(not level.hud.punto_sobre_hud(transform * level.suelo.map_to_local(Vector2i(0, 16))) and not level.hud.punto_sobre_hud(transform * level.suelo.map_to_local(Vector2i(29, 16))), "Both lower board corners remain unobstructed")
 	if OS.get_cmdline_user_args().has("--capture-ui"):
 		await RenderingServer.frame_post_draw
 		_check(root.get_texture().get_image().save_png("res://.godot/finale-dock.png") == OK, "Render capture succeeds")
@@ -93,9 +105,10 @@ func _run():
 	await process_frame
 	await process_frame
 	_check(level.hud.label_consejo.visible and level.hud.label_consejo.text.contains("Venenum"), "Finale shows a different tactical tip for later waves")
-	_check(level.hud.panel_combate.get_global_rect().end.y <= board_top + 0.01, "Wave and mission text stay above the playable map")
+	_check(not level.hud.muelle.get_global_rect().intersects(board), "Wave and mission text stay outside the playable map")
 	level.free()
 	settings.config = original_config
 	save.slot_actual = original_slot
+	await process_frame
 	print("Finale routing, roles and HUD checks: %s" % ("PASS" if failures == 0 else "%d FAILED" % failures))
 	quit(0 if failures == 0 else 1)

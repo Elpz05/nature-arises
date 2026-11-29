@@ -448,7 +448,7 @@ func _actualizar_cursor(delta: float):
 	usar_cursor_tablero = true
 	var direccion := _direccion_cursor
 	if vector.dot(Vector2(direccion)) <= 0.0:
-		direccion = Vector2i(signf(vector.x), 0) if absf(vector.x) >= absf(vector.y) else Vector2i(0, signf(vector.y))
+		direccion = Vector2i(int(signf(vector.x)), 0) if absf(vector.x) >= absf(vector.y) else Vector2i(0, int(signf(vector.y)))
 	_espera_cursor -= delta
 	if direccion != _direccion_cursor or _espera_cursor <= 0.0:
 		_mover_cursor(direccion)

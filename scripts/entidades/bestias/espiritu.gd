@@ -245,32 +245,39 @@ func _draw():
 	ICONOS.dibujar_vida(self, Vector2(0, y), 38.0, obtener_porcentaje_vida())
 	ICONOS.dibujar_fila(self, obtener_iconos_combate(), Vector2(0, y - 13), 76.0)
 
-func _aplicar_sprite():
+func obtener_visual(talla: String) -> Dictionary:
 	var texturas := {
 		"pequeno": textura_pequeno,
 		"mediano": textura_mediano,
 		"grande": textura_grande,
 	}
-	var tex: Texture2D = texturas[tamano]
+	var tex: Texture2D = texturas[talla]
+	var visual := get_node("Sprite2D") as Sprite2D
+	if tex != null:
+		return {"textura": tex, "fotogramas": 1, "animado": false, "tinte": visual.modulate * visual.self_modulate}
+	var tira: Texture2D = SPRITES_MEDIANOS.get(tipo) if talla == "mediano" else SPRITES_PEQUENOS.get(tipo)
+	if tipo == "flamma" and talla == "grande":
+		tira = SPRITE_FLAMMA_GRANDE
+	if tira != null:
+		@warning_ignore("integer_division")
+		return {"textura": tira, "fotogramas": tira.get_width() / 32, "animado": true, "tinte": visual.self_modulate}
+	return {"textura": visual.texture, "fotogramas": visual.hframes, "animado": false, "tinte": visual.modulate * visual.self_modulate}
+
+func _aplicar_sprite():
+	var visual := obtener_visual(tamano)
 	var escala: Vector2 = Vector2.ONE * ESCALA[tamano]
 	colision.scale = escala
-	if tex != null:
-		sprite.texture = tex
+	sprite.texture = visual.textura
+	sprite.frame = 0
+	sprite.hframes = visual.fotogramas
+	if visual.animado:
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.modulate = Color.WHITE
+		sprite.scale = escala * ESCALA_SPRITE_ANIMADO
+	elif {"pequeno": textura_pequeno, "mediano": textura_mediano, "grande": textura_grande}[tamano] != null:
 		sprite.scale = escala_sprite_base
 	else:
-		var tira: Texture2D = SPRITES_PEQUENOS.get(tipo)
-		if tamano == "mediano":
-			tira = SPRITES_MEDIANOS.get(tipo)
-		if tipo == "flamma" and tamano == "grande":
-			tira = SPRITE_FLAMMA_GRANDE
-		if tira != null:
-			sprite.texture = tira
-			sprite.hframes = tira.get_width() / 32
-			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			sprite.modulate = Color.WHITE
-			sprite.scale = escala * ESCALA_SPRITE_ANIMADO
-		else:
-			sprite.scale = escala_sprite_base * escala
+		sprite.scale = escala_sprite_base * escala
 
 func _physics_process(delta: float):
 	if muerto or is_queued_for_deletion() or get_parent().is_queued_for_deletion():

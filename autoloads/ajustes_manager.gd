@@ -7,6 +7,7 @@ signal escala_ui_cambiada(porcentaje: int)
 
 const RUTA_CONFIG = "user://ajustes.cfg"
 const ESCALAS_UI := [100, 125, 150]
+const BUSES_AUDIO := {"master": "Master", "music": "Music", "sfx": "SFX", "ambience": "Ambience"}
 var config = ConfigFile.new()
 
 func _ready() -> void:
@@ -42,10 +43,10 @@ func establecer_escala_ui(porcentaje: int) -> void:
 	escala_ui_cambiada.emit(porcentaje)
 
 func guardar_ajustes() -> void:
-	config.set_value("audio", "master", AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Master")))
-	config.set_value("audio", "music", AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music")))
-	config.set_value("audio", "sfx", AudioServer.get_bus_volume_db(AudioServer.get_bus_index("SFX")))
-	config.set_value("audio", "ambience", AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Ambience")))
+	for clave in BUSES_AUDIO:
+		var bus := AudioServer.get_bus_index(BUSES_AUDIO[clave])
+		config.set_value("audio", clave, AudioServer.get_bus_volume_db(bus))
+		config.set_value("audio", clave + "_mute", AudioServer.is_bus_mute(bus))
 	config.save(RUTA_CONFIG)
 
 func cargar_ajustes() -> void:
@@ -53,13 +54,12 @@ func cargar_ajustes() -> void:
 	if err != OK:
 		return  # no existe archivo todavía (primera vez que se abre el juego)
 
-	var master_db = config.get_value("audio", "master", 0.0)
-	var music_db = config.get_value("audio", "music", 0.0)
-	var sfx_db = config.get_value("audio", "sfx", 0.0)
-	var ambiente: Variant = config.get_value("audio", "ambience", 0.0)
-
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Master"), master_db)
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), music_db)
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"), sfx_db)
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Ambience"),
-		clampf(float(ambiente), -80.0, 0.0) if ambiente is float or ambiente is int else 0.0)
+	for clave in BUSES_AUDIO:
+		var bus := AudioServer.get_bus_index(BUSES_AUDIO[clave])
+		var volumen: Variant = config.get_value("audio", clave, 0.0)
+		var silencio: Variant = config.get_value("audio", clave + "_mute", false)
+		var decibelios := 0.0
+		if (volumen is float or volumen is int) and is_finite(float(volumen)):
+			decibelios = clampf(float(volumen), -80.0, 0.0)
+		AudioServer.set_bus_volume_db(bus, decibelios)
+		AudioServer.set_bus_mute(bus, silencio is bool and silencio)

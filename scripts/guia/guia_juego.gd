@@ -149,8 +149,8 @@ func _descubierta(i: int) -> bool:
 
 func _retrato(especie: String) -> Dictionary:
 	if pestana_actual == "bestias":
-		var archivo := "prueba" if especie == "natura" else especie
-		return RETRATOS.bestia(load("res://escenas/escenas_espiritu/espiritu_%s.tscn" % archivo), "pequeno")
+		var archivo_bestia := "prueba" if especie == "natura" else especie
+		return RETRATOS.bestia(load("res://escenas/escenas_espiritu/espiritu_%s.tscn" % archivo_bestia), "pequeno")
 	var archivo := "base" if especie == "natura" else especie
 	var animacion := &"idle" if especie == "madre" else &"idle_pequeno"
 	return RETRATOS.arbol(load("res://escenas/escenas_arboles/arbol_%s.tscn" % archivo), animacion, true)
