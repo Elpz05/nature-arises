@@ -7,10 +7,14 @@ const ESCENAS := [
 	"res://escenas/escenas_niveles/nivel_6.tscn", "res://escenas/escenas_niveles/nivel_7.tscn",
 ]
 
-const RUTA_HORIZONTAL := [
+# Trazado de los laboratorios de mecánicas (demo/), que no son campaña.
+const RUTA_LABORATORIO := [
 	Vector2i(0, 4), Vector2i(26, 4), Vector2i(26, 7), Vector2i(3, 7), Vector2i(3, 10),
 	Vector2i(26, 10), Vector2i(26, 13), Vector2i(3, 13), Vector2i(3, 15), Vector2i(2, 15),
 ]
+const MADRE_LABORATORIO := Vector2i(1, 15)
+const POZO_LABORATORIO := Vector2i(14, 8)
+# Usados por los laboratorios de mecánicas.
 const ATAJO_FLAMMA := {"tipo": "flamma", "tramo": [Vector2i(26, 7), Vector2i(26, 13)], "salidas": [Vector2i(26, 10)], "color": Color(1.0, 0.55, 0.23)}
 const ATAJO_ELECTRICITAS := {"tipo": "electricitas", "tramo": [Vector2i(18, 7), Vector2i(18, 10)], "color": Color(1.0, 0.92, 0.42)}
 const POZAS_RADIACION := [Vector2i(7, 5), Vector2i(8, 5), Vector2i(19, 9), Vector2i(20, 9)]
@@ -26,56 +30,147 @@ const DESAFIOS := [
 	{3: {"electricitas:grande": 1, "glacies:mediano": 1}},
 ]
 
-const RUTA_VERTICAL := [
-	Vector2i(4, 3), Vector2i(4, 15), Vector2i(8, 15), Vector2i(8, 3), Vector2i(12, 3),
-	Vector2i(12, 15), Vector2i(16, 15), Vector2i(16, 3), Vector2i(20, 3), Vector2i(20, 15),
-	Vector2i(24, 15), Vector2i(24, 4), Vector2i(25, 4),
-]
-
-const TERRENOS := [
+# Un mapa propio por nivel (índice = nivel). Rutas en casillas, tramos rectos;
+# los atajos unen dos casillas del camino principal en orden de marcha.
+# Diseñados y validados con las mismas reglas que _validar_configuracion.
+const MAPAS := [
 	{
-		"secano": [Vector2i(0, 4), Vector2i(2, 4), Vector2i(4, 4), Vector2i(6, 4), Vector2i(4, 7),
-			Vector2i(6, 8), Vector2i(4, 10), Vector2i(9, 11), Vector2i(16, 11), Vector2i(24, 12)],
+		# 1 Primeras raíces: S corta y legible
+		"ruta": [
+			Vector2i(0, 5), Vector2i(22, 5), Vector2i(22, 9), Vector2i(6, 9), Vector2i(6, 13),
+			Vector2i(26, 13), Vector2i(26, 15),
+		],
+		"madre": Vector2i(27, 15), "pozo": Vector2i(14, 11),
+		"secano": [
+			Vector2i(20, 6), Vector2i(20, 4), Vector2i(18, 6), Vector2i(18, 4), Vector2i(16, 6), Vector2i(16, 4), Vector2i(14, 6), Vector2i(21, 8),
+			Vector2i(8, 10), Vector2i(23, 8), Vector2i(21, 10), Vector2i(19, 10), Vector2i(19, 8), Vector2i(17, 10), Vector2i(24, 14), Vector2i(8, 12),
+			Vector2i(25, 12), Vector2i(23, 12), Vector2i(22, 14), Vector2i(21, 12),
+		],
 	},
 	{
-		"secano": [Vector2i(1, 3), Vector2i(4, 3), Vector2i(6, 3), Vector2i(9, 3), Vector2i(12, 5),
-			Vector2i(16, 6), Vector2i(24, 6), Vector2i(24, 9), Vector2i(10, 11), Vector2i(2, 14)],
-		"agua": [Vector2i(7, 4), Vector2i(10, 5)],
+		# 2 Agua y fuego: espiral hacia dentro, atajo de fuego
+		"ruta": [
+			Vector2i(0, 4), Vector2i(26, 4), Vector2i(26, 15), Vector2i(3, 15), Vector2i(3, 7),
+			Vector2i(22, 7), Vector2i(22, 12), Vector2i(8, 12),
+		],
+		"madre": Vector2i(7, 12), "pozo": Vector2i(15, 10),
+		"atajos": [{"tipo": "flamma", "tramo": [Vector2i(26, 8), Vector2i(22, 8)], "color": Color(1.0, 0.55, 0.23)}],
+		"secano": [
+			Vector2i(25, 6), Vector2i(21, 5), Vector2i(19, 5), Vector2i(17, 5), Vector2i(15, 5), Vector2i(13, 5), Vector2i(11, 5), Vector2i(9, 5),
+			Vector2i(24, 14), Vector2i(5, 14), Vector2i(4, 9), Vector2i(21, 14), Vector2i(19, 14), Vector2i(17, 14), Vector2i(15, 14), Vector2i(21, 11),
+			Vector2i(21, 9), Vector2i(13, 13), Vector2i(11, 13), Vector2i(23, 11), Vector2i(23, 9), Vector2i(19, 11),
+		],
+		"agua": [
+			Vector2i(12, 10), Vector2i(18, 10), Vector2i(5, 12),
+		],
 	},
 	{
-		"secano": [Vector2i(3, 4), Vector2i(3, 7), Vector2i(3, 10), Vector2i(5, 6), Vector2i(6, 12),
-			Vector2i(7, 10), Vector2i(10, 4), Vector2i(13, 14), Vector2i(19, 7), Vector2i(23, 4)],
-		"terra": [Vector2i(4, 8), Vector2i(8, 11), Vector2i(16, 7)],
+		# 3 La muralla: peine vertical, Terra en los dientes
+		"ruta": [
+			Vector2i(2, 3), Vector2i(2, 14), Vector2i(9, 14), Vector2i(9, 5), Vector2i(15, 5),
+			Vector2i(15, 14), Vector2i(22, 14), Vector2i(22, 5), Vector2i(27, 5), Vector2i(27, 12),
+		],
+		"madre": Vector2i(27, 13), "pozo": Vector2i(12, 10),
+		"secano": [
+			Vector2i(8, 13), Vector2i(4, 13), Vector2i(10, 13), Vector2i(8, 15), Vector2i(6, 15), Vector2i(6, 13), Vector2i(4, 15), Vector2i(3, 11),
+			Vector2i(17, 13), Vector2i(14, 7), Vector2i(11, 6), Vector2i(17, 15), Vector2i(16, 11), Vector2i(16, 9), Vector2i(16, 7), Vector2i(26, 7),
+			Vector2i(24, 6), Vector2i(21, 12), Vector2i(28, 10), Vector2i(28, 8), Vector2i(28, 6), Vector2i(26, 10),
+		],
+		"terra": [
+			Vector2i(2, 9), Vector2i(9, 9), Vector2i(15, 10), Vector2i(22, 9),
+		],
 	},
 	{
-		"secano": [Vector2i(1, 3), Vector2i(4, 3), Vector2i(7, 3), Vector2i(10, 3), Vector2i(13, 5),
-			Vector2i(18, 5), Vector2i(25, 6), Vector2i(25, 9), Vector2i(9, 11), Vector2i(4, 14)],
-		"terra": [Vector2i(10, 7), Vector2i(26, 9), Vector2i(21, 13)],
-		"agua": [Vector2i(8, 4), Vector2i(10, 5)],
+		# 4 Cielo dividido: caracol con atajo de fuego
+		"ruta": [
+			Vector2i(0, 9), Vector2i(6, 9), Vector2i(6, 4), Vector2i(24, 4), Vector2i(24, 15),
+			Vector2i(10, 15), Vector2i(10, 11), Vector2i(20, 11), Vector2i(20, 7), Vector2i(12, 7),
+		],
+		"madre": Vector2i(11, 7), "pozo": Vector2i(15, 9),
+		"atajos": [{"tipo": "flamma", "tramo": [Vector2i(24, 7), Vector2i(20, 7)], "color": Color(1.0, 0.55, 0.23)}],
+		"secano": [
+			Vector2i(8, 5), Vector2i(5, 8), Vector2i(19, 5), Vector2i(17, 5), Vector2i(15, 5), Vector2i(13, 5), Vector2i(11, 5), Vector2i(19, 3),
+			Vector2i(23, 14), Vector2i(23, 6), Vector2i(25, 14), Vector2i(25, 12), Vector2i(25, 10), Vector2i(25, 8), Vector2i(25, 6), Vector2i(19, 9),
+			Vector2i(11, 13), Vector2i(17, 9), Vector2i(14, 9), Vector2i(21, 10), Vector2i(21, 8), Vector2i(19, 12),
+		],
+		"terra": [
+			Vector2i(6, 6), Vector2i(24, 12), Vector2i(10, 13),
+		],
+		"agua": [
+			Vector2i(8, 6), Vector2i(17, 13),
+		],
 	},
 	{
-		"secano": [Vector2i(1, 3), Vector2i(4, 3), Vector2i(5, 5), Vector2i(7, 5), Vector2i(9, 3),
-			Vector2i(12, 5), Vector2i(16, 6), Vector2i(18, 8), Vector2i(22, 11), Vector2i(4, 14)],
-		"terra": [Vector2i(11, 7), Vector2i(6, 13)],
+		# 5 Corazón volcánico: almenas entre géiseres
+		"ruta": [
+			Vector2i(0, 13), Vector2i(8, 13), Vector2i(8, 5), Vector2i(14, 5), Vector2i(14, 13),
+			Vector2i(20, 13), Vector2i(20, 5), Vector2i(28, 5), Vector2i(28, 10),
+		],
+		"madre": Vector2i(28, 11), "pozo": Vector2i(24, 9),
+		"secano": [
+			Vector2i(9, 7), Vector2i(7, 12), Vector2i(9, 12), Vector2i(9, 10), Vector2i(7, 14), Vector2i(7, 10), Vector2i(7, 8), Vector2i(7, 6),
+			Vector2i(16, 12), Vector2i(13, 7), Vector2i(18, 12), Vector2i(19, 14), Vector2i(17, 14), Vector2i(15, 14), Vector2i(15, 10), Vector2i(27, 7),
+			Vector2i(22, 6), Vector2i(29, 8), Vector2i(29, 6), Vector2i(25, 6), Vector2i(19, 10), Vector2i(25, 4),
+		],
+		"terra": [
+			Vector2i(8, 9), Vector2i(20, 9),
+		],
+		"geiseres": [
+			Vector2i(9, 9), Vector2i(19, 9),
+		],
 	},
 	{
-		"secano": [Vector2i(3, 4), Vector2i(5, 7), Vector2i(7, 13),
-			Vector2i(11, 5), Vector2i(13, 11), Vector2i(15, 14), Vector2i(15, 8),
-			Vector2i(21, 14), Vector2i(23, 9), Vector2i(25, 5)],
-		"terra": [Vector2i(4, 9), Vector2i(12, 9), Vector2i(24, 9)],
+		# 6 El bosque helado: escalera vertical, Terra solo en puestos
+		"ruta": [
+			Vector2i(4, 3), Vector2i(4, 12), Vector2i(12, 12), Vector2i(12, 6), Vector2i(19, 6),
+			Vector2i(19, 15), Vector2i(26, 15), Vector2i(26, 4),
+		],
+		"madre": Vector2i(27, 4), "pozo": Vector2i(16, 10),
+		"secano": [
+			Vector2i(6, 11), Vector2i(10, 11), Vector2i(11, 13), Vector2i(9, 13), Vector2i(8, 11), Vector2i(7, 13), Vector2i(5, 13), Vector2i(5, 9),
+			Vector2i(18, 8), Vector2i(14, 7), Vector2i(20, 11), Vector2i(20, 9), Vector2i(20, 7), Vector2i(18, 11), Vector2i(18, 5), Vector2i(25, 14),
+			Vector2i(21, 14), Vector2i(27, 14), Vector2i(27, 12), Vector2i(27, 10), Vector2i(27, 8), Vector2i(27, 6),
+		],
+		"terra": [
+			Vector2i(4, 8), Vector2i(19, 11), Vector2i(26, 9),
+		],
 		"terra_solo_puestos": true,
 	},
 	{
-		"secano": [Vector2i(3, 3), Vector2i(5, 3), Vector2i(3, 4), Vector2i(5, 4), Vector2i(6, 5),
-			Vector2i(3, 7), Vector2i(5, 9), Vector2i(7, 12), Vector2i(9, 5), Vector2i(15, 9),
-			Vector2i(19, 11), Vector2i(23, 6)],
-		"terra": [Vector2i(4, 3), Vector2i(8, 4), Vector2i(12, 5), Vector2i(20, 4), Vector2i(24, 4)],
+		# 7 El desfiladero: columnas profundas para el derrumbe
+		"ruta": [
+			Vector2i(0, 4), Vector2i(5, 4), Vector2i(5, 15), Vector2i(13, 15), Vector2i(13, 8),
+			Vector2i(20, 8), Vector2i(20, 15), Vector2i(27, 15), Vector2i(27, 6),
+		],
+		"madre": Vector2i(27, 5), "pozo": Vector2i(16, 12),
+		"secano": [
+			Vector2i(6, 14), Vector2i(4, 6), Vector2i(6, 16), Vector2i(6, 12), Vector2i(6, 10), Vector2i(6, 8), Vector2i(6, 6), Vector2i(4, 14),
+			Vector2i(18, 9), Vector2i(15, 9), Vector2i(12, 14), Vector2i(19, 7), Vector2i(17, 7), Vector2i(15, 7), Vector2i(14, 14), Vector2i(26, 14),
+			Vector2i(22, 14), Vector2i(28, 14), Vector2i(28, 12), Vector2i(28, 10), Vector2i(28, 8), Vector2i(26, 16),
+		],
+		"terra": [
+			Vector2i(5, 9), Vector2i(13, 11), Vector2i(20, 11), Vector2i(27, 10),
+		],
 	},
 	{
-		"secano": [Vector2i(8, 6), Vector2i(13, 5), Vector2i(14, 5), Vector2i(15, 6), Vector2i(16, 5),
-			Vector2i(25, 11), Vector2i(25, 9), Vector2i(23, 11), Vector2i(4, 14), Vector2i(20, 5), Vector2i(21, 8)],
-		"terra": [Vector2i(18, 9), Vector2i(26, 11), Vector2i(12, 13)],
-		"agua": [Vector2i(8, 5), Vector2i(19, 9)],
+		# 8 El último brote: tres columnas y dos atajos
+		"ruta": [
+			Vector2i(0, 15), Vector2i(5, 15), Vector2i(5, 4), Vector2i(14, 4), Vector2i(14, 15),
+			Vector2i(23, 15), Vector2i(23, 4), Vector2i(28, 4), Vector2i(28, 10),
+		],
+		"madre": Vector2i(28, 11), "pozo": Vector2i(18, 11),
+		"atajos": [{"tipo": "flamma", "tramo": [Vector2i(5, 10), Vector2i(14, 10)], "color": Color(1.0, 0.55, 0.23)}, {"tipo": "electricitas", "tramo": [Vector2i(14, 8), Vector2i(23, 8)], "color": Color(1.0, 0.92, 0.42)}],
+		"secano": [
+			Vector2i(7, 5), Vector2i(4, 14), Vector2i(8, 3), Vector2i(6, 14), Vector2i(6, 12), Vector2i(6, 9), Vector2i(6, 7), Vector2i(6, 3),
+			Vector2i(16, 14), Vector2i(13, 6), Vector2i(20, 16), Vector2i(20, 14), Vector2i(18, 16), Vector2i(18, 14), Vector2i(16, 16), Vector2i(15, 12),
+			Vector2i(27, 6), Vector2i(25, 5), Vector2i(22, 13), Vector2i(29, 8), Vector2i(29, 6), Vector2i(27, 8), Vector2i(27, 3), Vector2i(25, 3),
+		],
+		"terra": [
+			Vector2i(13, 10), Vector2i(22, 8), Vector2i(23, 12),
+		],
+		"agua": [
+			Vector2i(9, 6), Vector2i(10, 13), Vector2i(19, 6), Vector2i(20, 13),
+		],
 	},
 ]
 
@@ -100,7 +195,7 @@ const ETAPAS := [
 			{"natura:grande:divisor": 1, "flamma:mediano": 2, "aqua:mediano": 2}],
 	},
 	{
-		"nombre": "La muralla", "clima": "despejado", "agua": 8, "vertical": true,
+		"nombre": "La muralla", "clima": "despejado", "agua": 8,
 		"consejo": "Planta Terra sobre el camino seco para ganar tiempo. Las bestias Terra pueden bloquear impactos; Aqua atraviesa las barreras.",
 		"plantas": [4], "ataques": [4], "intervalos": [3.0, 2.7, 2.3, 2.0, 1.9],
 		"rondas": [[{"terra:pequeno": 2}, {"natura:pequeno": 4}],
@@ -110,7 +205,7 @@ const ETAPAS := [
 			{"terra:grande": 1, "natura:grande": 2, "aqua:mediano": 2}],
 	},
 	{
-		"nombre": "Cielo dividido", "clima": "tormenta", "agua": 10, "atajo": true,
+		"nombre": "Cielo dividido", "clima": "tormenta", "agua": 10,
 		"consejo": "Electricitas encadena enemigos y resiste los rayos. Su daño mejora con la tormenta; evita agrupar árboles junto a bestias eléctricas.",
 		"plantas": [5], "ataques": [5], "intervalos": [2.8, 2.6, 2.4, 2.1, 1.9],
 		"rondas": [{"aqua:pequeno": 4, "electricitas:pequeno": 2}, {"natura:mediano": 2, "electricitas:pequeno": 3},
@@ -128,7 +223,7 @@ const ETAPAS := [
 			[{"terra:mediano": 2}, {"glacies:grande": 2}, {"aqua:mediano": 2}]],
 	},
 	{
-		"nombre": "El bosque helado", "clima": "ventisca", "agua": 14, "vertical": true,
+		"nombre": "El bosque helado", "clima": "ventisca", "agua": 14,
 		"consejo": "Terra solo se planta en los tres puestos marcados. Combina Flamma y Glacies y guarda una defensa para el último tramo.",
 		"plantas": [], "ataques": [], "intervalos": [2.7, 2.5, 1.82, 1.77, 1.71],
 		"rondas": [{"glacies:pequeno": 3, "venenum:pequeno": 2}, {"glacies:mediano": 2, "venenum:pequeno": 3},
@@ -137,7 +232,7 @@ const ETAPAS := [
 			[{"glacies:grande": 2}, {"venenum:grande": 1}, {"flamma:grande": 1}]],
 	},
 	{
-		"nombre": "El desfiladero", "clima": "derrumbe", "agua": 16, "vertical": true,
+		"nombre": "El desfiladero", "clima": "derrumbe", "agua": 16,
 		"consejo": "Terra detiene tres rocas por columna. Coloca tus atacantes detrás de la barrera y repón las defensas que caigan.",
 		"plantas": [], "ataques": [], "intervalos": [2.6, 2.4, 2.2, 2.0, 1.8],
 		"rondas": [[{"terra:pequeno": 3}, {"natura:mediano": 2}],
@@ -147,7 +242,7 @@ const ETAPAS := [
 			{"terra:grande": 2, "electricitas:grande": 1, "glacies:grande": 1, "aqua:grande": 1}],
 	},
 	{
-		"nombre": "El último brote", "clima": "radiacion", "agua": 24, "atajo": true,
+		"nombre": "El último brote", "clima": "radiacion", "agua": 24,
 		"consejo": "Aqua abastece el pozo desde las pozas azules. Bloquea los atajos con Terra y combina Flamma y Electricitas contra grupos, Glacies y Venenum para frenarlos y Natura para cubrir huecos.",
 		"consejos_ronda": [
 			"Aqua produce agua y protege a sus vecinos del pulso. Natura cubre el primer tramo con poca inversión.",
@@ -182,12 +277,17 @@ static func disponibles_para_nivel(numero: int) -> Dictionary:
 
 static func configurar_progreso(nivel, numero: int):
 	var datos: Dictionary = ETAPAS[numero]
-	var terreno: Dictionary = TERRENOS[numero]
+	var mapa: Dictionary = MAPAS[numero]
+	nivel.puntos_ruta = mapa.ruta.duplicate()
+	nivel.celda_arbol_madre = mapa.madre
+	nivel.celda_pozo = mapa.pozo
+	nivel.rutas_adicionales = mapa.get("atajos", []).duplicate(true)
+	nivel.celdas_geiser.assign(mapa.get("geiseres", []))
 	nivel.limitar_plantado = true
-	nivel.parcelas_secano.assign(terreno.secano)
-	nivel.puestos_terra.assign(terreno.get("terra", []))
-	nivel.terra_solo_puestos = terreno.get("terra_solo_puestos", false)
-	nivel.celdas_inundadas.assign(terreno.get("agua", []))
+	nivel.parcelas_secano.assign(mapa.secano)
+	nivel.puestos_terra.assign(mapa.get("terra", []))
+	nivel.terra_solo_puestos = mapa.get("terra_solo_puestos", false)
+	nivel.celdas_inundadas.assign(mapa.get("agua", []))
 	nivel.titulo_nivel = datos.nombre
 	nivel.consejo_nivel = datos.consejo
 	nivel.consejos_ronda.assign(datos.get("consejos_ronda", []))

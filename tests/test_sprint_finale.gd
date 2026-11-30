@@ -1,8 +1,10 @@
 extends SceneTree
 
+# One tree per element, indexed like the seed bar: Natura beside the Aqua pool,
+# Terra on the electric shortcut just before it merges.
 const FORMACION := [
-	Vector2i(8, 6), Vector2i(13, 5), Vector2i(8, 5), Vector2i(18, 9),
-	Vector2i(14, 5), Vector2i(15, 6), Vector2i(16, 5),
+	Vector2i(20, 14), Vector2i(16, 14), Vector2i(20, 13), Vector2i(22, 8),
+	Vector2i(18, 14), Vector2i(15, 12), Vector2i(22, 13),
 ]
 
 var failures := 0
@@ -51,7 +53,7 @@ func _run():
 	var natura = level.arboles_plantados[FORMACION[0]]
 	var venenum = level.arboles_plantados[FORMACION[6]]
 	var weather = level.gestor_clima
-	_check(not level._es_camino(FORMACION[2]) and not level._se_puede_plantar(Vector2i(7, 5), 0), "Aqua can use safe cisterns away from enemy traffic and dry-land trees cannot occupy them")
+	_check(not level._es_camino(FORMACION[2]) and not level._se_puede_plantar(Vector2i(9, 6), 0), "Aqua can use safe cisterns away from enemy traffic and dry-land trees cannot occupy them")
 	_check(natura.obtener_iconos_combate().has("proteccion_aqua") and not aqua.obtener_iconos_combate().has("proteccion_aqua"), "The Aqua badge marks orthogonal allies that receive protection")
 	_radiation_pulse(weather)
 	_check(aqua.vida == 94 and natura.vida == 97 and venenum.vida == 500, "Radiation chips Aqua, its orthogonal neighbors take half, and Venenum is immune")

@@ -77,6 +77,27 @@ bloqueado.
 
 ## 3. Diseño de niveles
 
+> **Actualización:** cada nivel tiene ahora su propio mapa (`campana.MAPAS`), con
+> entre 20 y 24 casillas en lugar de 10–12, repartidas entre el inicio, el medio
+> y el final del recorrido. Capturas en [`docs/mapas/`](mapas/).
+>
+> | Nivel | Forma | Camino | Detalle |
+> |---|---|---|---|
+> | 1 Primeras raíces | S corta | 69 | Sin atajos, tutorial |
+> | 2 Agua y fuego | Espiral hacia dentro | 107 | Atajo de fuego, pozas en el centro |
+> | 3 La muralla | Peine vertical | 71 | Terra en los dientes |
+> | 4 Cielo dividido | Caracol | 81 | Atajo de fuego hacia el centro |
+> | 5 Corazón volcánico | Almenas | 58 | Géiseres junto al camino con casilla de riesgo |
+> | 6 El bosque helado | Escalera | 58 | Terra solo en tres puestos, uno por tercio |
+> | 7 El desfiladero | Columnas profundas | 62 | Tres columnas para el derrumbe |
+> | 8 El último brote | Tres columnas | 68 | Atajos de fuego y rayo, Terra a la salida de cada atajo |
+>
+> Los laboratorios de `demo/` conservan su trazado antiguo (`RUTA_LABORATORIO`).
+> Sigue pendiente: varias entradas reales (el motor solo admite una ruta principal
+> más atajos por elemento) y rondas más largas.
+
+Texto original:
+
 - **Solo hay dos recorridos para 8 niveles.** `campana.gd` define
   `RUTA_HORIZONTAL` y `RUTA_VERTICAL`, y todos los niveles reutilizan uno u
   otro (serpentín de izquierda a derecha o de arriba abajo). Lo único que

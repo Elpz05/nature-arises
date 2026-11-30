@@ -32,6 +32,8 @@ func _run():
 			var normal: int = base._plan_de_ronda(numero, false).size()
 			var esperado := normal + roundi(normal * refuerzo)
 			_check(dura._plan_de_ronda(numero, false).size() == esperado, "Level %d round %d adds %d%% reinforcements" % [index + 1, numero, int(refuerzo * 100)])
+			var divisores := func(plan: Array) -> int: return plan.filter(func(c): return String(c).ends_with(":divisor")).size()
+			_check(divisores.call(dura._plan_de_ronda(numero, false)) == divisores.call(base._plan_de_ronda(numero, false)), "Level %d round %d: reinforcements never copy the splitter" % [index + 1, numero])
 			var ajuste: Vector3 = dura._ajuste_ronda(numero)
 			var original: Vector3 = base._ajuste_ronda(numero)
 			_check(is_equal_approx(ajuste.x, original.x * dura.VIDA_CAMPANA[index]) and is_equal_approx(ajuste.y, original.y * dura.VELOCIDAD_CAMPANA[index]) and is_equal_approx(ajuste.z, original.z), "Level %d round %d scales HP and speed, not spawn interval" % [index + 1, numero])

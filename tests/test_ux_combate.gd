@@ -22,8 +22,11 @@ func _clic(punto: Vector2):
 	evento.pressed = false
 	root.push_input(evento, true)
 
+# Beasts stand on the road cell nearest the target tree, so their auras reach it.
+var progreso_auras := 0.0
+
 func _bestia(nivel, tipo: String):
-	nivel._crear_espiritu(tipo, "pequeno", 5 * nivel.TAM_CELDA)
+	nivel._crear_espiritu(tipo, "pequeno", progreso_auras)
 	var bestia = nivel.ruta.get_child(-1).get_child(0)
 	bestia.set_physics_process(false)
 	return bestia
@@ -39,11 +42,19 @@ func _run():
 	root.add_child(nivel)
 	nivel.set_process(false)
 	nivel.set_physics_process(false)
-	var objetivo := Vector2i(5, 5)
-	var cobertura := Vector2i(7, 5)
+	# Both trees flank the first geyser, as on the authored map.
+	nivel.limitar_plantado = false
+	var objetivo: Vector2i = nivel.celdas_geiser[0] + Vector2i.DOWN
+	var cobertura: Vector2i = nivel.celdas_geiser[0] + Vector2i.RIGHT
 	var punto: Vector2 = nivel.suelo.map_to_local(objetivo)
 	_comprobar(nivel._plantar(objetivo, 0) and nivel._plantar(cobertura, 1), "Plant Natura and Flamma in legal plots")
 	var arbol: Arbol = nivel.arboles_plantados[objetivo]
+	var camino: Array = nivel._celdas_de(nivel.puntos_ruta)
+	var cercana := 0
+	for i in camino.size():
+		if objetivo.distance_squared_to(camino[i]) < objetivo.distance_squared_to(camino[cercana]):
+			cercana = i
+	progreso_auras = cercana * nivel.TAM_CELDA
 	_comprobar(arbol.indicadores.is_visible_in_tree() and arbol.obtener_nivel() == 1 and arbol.vida == arbol.vida_maxima, "A full-health tree has a visible level and health badge")
 	var frio = _bestia(nivel, "glacies")
 	var electricidad = _bestia(nivel, "electricitas")

@@ -100,7 +100,8 @@ func _check_challenge():
 
 func _check_priority():
 	var level = _level(7)
-	var cell := Vector2i(21, 8)
+	# Plot between the main road and the electric shortcut.
+	var cell := Vector2i(13, 6)
 	_check(level._plantar(cell, 6), "Venenum fits a legal plot covering both routes")
 	var tower = level.arboles_plantados[cell]
 	tower.temporizador.stop()
@@ -110,8 +111,8 @@ func _check_priority():
 	level._iniciar_ronda()
 	_check(level.cola_bestias.slice(0, 2) == ["terra:mediano", "terra:mediano"] and level.cola_bestias.slice(-3) == ["electricitas:mediano", "electricitas:mediano", "electricitas:mediano"], "The slower pack spawns ahead of electric runners")
 	var shortcut: Path2D = level._ruta_para_tipo("electricitas")
-	level._crear_espiritu("electricitas", "pequeno", level._distancias_por_ruta[shortcut][Vector2i(18, 9)])
-	level._crear_espiritu("terra", "grande", level._distancias_por_ruta[level.ruta][Vector2i(21, 7)])
+	level._crear_espiritu("electricitas", "pequeno", level._distancias_por_ruta[shortcut][Vector2i(16, 8)])
+	level._crear_espiritu("terra", "grande", level._distancias_por_ruta[level.ruta][Vector2i(14, 9)])
 	var runner = shortcut.get_child(0).get_child(0)
 	var durable = level.ruta.get_child(0).get_child(0)
 	runner.set_physics_process(false)
@@ -187,7 +188,7 @@ func _check_priority():
 	_trigger(0.0, JOY_AXIS_TRIGGER_RIGHT)
 	_check(level.gotas == 24 and tower.tamano == "grande", "A fresh upgrade trigger press buys the next level")
 	_check(tower.prioridad == Arbol.Prioridad.MAYOR_VIDA, "Upgrades preserve the selected tree's priority")
-	for fixture in [[Vector2i(8, 5), 2], [Vector2i(18, 9), 3]]:
+	for fixture in [[Vector2i(9, 6), 2], [Vector2i(22, 8), 3]]:
 		_check(level._plantar(fixture[0], fixture[1]), "Place a utility tree on its legal plot")
 		_click(level.suelo.get_global_transform_with_canvas() * level.suelo.map_to_local(fixture[0]))
 		_pad(JOY_BUTTON_RIGHT_STICK)

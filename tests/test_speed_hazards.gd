@@ -74,10 +74,11 @@ func _speed_checks():
 
 func _weather_check(tipo: String, speed: float):
 	var scene := VOLCANO if tipo in ["geiser", "erupcion"] else WINTER if tipo == "ventisca" else LAB
-	var cell := Vector2i(5, 5) if scene == VOLCANO else Vector2i(3, 4) if scene == WINTER else CELL
 	var level = load(scene).instantiate()
 	level.clima = WEATHER[tipo]
 	root.add_child(level)
+	# Volcano: the authored plot beside the first geyser. Winter: its first plot.
+	var cell: Vector2i = level.celdas_geiser[0] + Vector2i.DOWN if scene == VOLCANO else level.parcelas_secano[0] if scene == WINTER else CELL
 	level.gestor_clima.free()
 	var climate := ControlledWeather.new()
 	climate.nivel = level
