@@ -55,7 +55,17 @@ verdad (doble de bestias, o una "élite" con su propia resistencia). Recargas
 largas en los hechizos, del orden de 20–40 s, para que cada uso sea una
 decisión. Un tope de almacenamiento en el pozo.
 
-## 2. Posible bloqueo en «El bosque helado» (medido, por confirmar)
+## 2. Bloqueo en «El bosque helado» (CORREGIDO)
+
+> **Actualización:** la causa era la congelación de Glacies. La torre congela
+> 2 s y dispara 1/s, así que renovaba la congelación sin fin: las bestias quedaban
+> inmóviles sin morir y la ronda no terminaba. Ahora una cadena de congelaciones
+> dura como máximo 3 s y después la bestia queda 2 s inmune
+> (`espiritu.gd`, con prueba en `test_glacies.gd`). Los niveles 6 a 8 dependían
+> de ese bloqueo y se recalibraron. El nivel 7 es muy sensible: con un 5 % más
+> de vida ya se pierde, así que quedó en el ajuste seguro (gana 20/20).
+
+Texto original:
 
 Con solo árboles (`--towers-only`), el nivel 6 llegó al límite de 900 s en
 la ronda 5 sin ganar ni perder (HP 20, 9 árboles perdidos). Lo más probable

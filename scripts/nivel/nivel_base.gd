@@ -107,11 +107,11 @@ var ronda_activa := false
 const VELOCIDADES := [1.0, 2.0, 4.0, 8.0]
 const PASOS_VELOCIDAD := [8, 8, 16, 32]
 # Bestias extra por ronda en la campaña, como fracción del plan (índice = nivel).
-const REFUERZO_CAMPANA := [0.2, 0.7, 0.6, 0.5, 1.0, 0.6, 0.7, 1.4]
+const REFUERZO_CAMPANA := [0.2, 0.7, 0.6, 0.5, 1.0, 0.4, 0.5, 1.0]
 # Vida extra de las bestias en la campaña (índice = nivel), sobre _ajuste_ronda.
-const VIDA_CAMPANA := [1.2, 1.45, 1.5, 1.15, 1.9, 1.3, 1.2, 1.8]
+const VIDA_CAMPANA := [1.2, 1.45, 1.5, 1.15, 1.9, 1.0, 1.0, 1.8]
 # Velocidad extra (índice = nivel): presiona sin alargar las rondas.
-const VELOCIDAD_CAMPANA := [1.0, 1.0, 1.0, 1.0, 1.1, 1.15, 1.12, 1.4]
+const VELOCIDAD_CAMPANA := [1.0, 1.0, 1.0, 1.0, 1.1, 1.0, 1.0, 1.35]
 # El desafío opcional repite su receta este número de veces.
 const REPETICIONES_DESAFIO := 2
 const REFUERZOS_FINALES := ["electricitas", "terra", "venenum", "aqua", "electricitas"]

@@ -81,6 +81,14 @@ var resolver_avance: Callable
 var puede_avanzar: Callable
 var recarga_contacto := 0.0
 var congelacion_restante := 0.0
+# Una torre Glacies congela 2 s y dispara 1/s: renovando sin límite dejaría a
+# las bestias inmóviles para siempre y la ronda no terminaría nunca. Por eso una
+# cadena de congelaciones dura como máximo CONGELACION_MAXIMA y, al terminar,
+# la bestia queda INMUNIDAD_CONGELACION segundos sin poder congelarse.
+const CONGELACION_MAXIMA := 3.0
+const INMUNIDAD_CONGELACION := 2.0
+var congelacion_acumulada := 0.0
+var inmunidad_congelacion := 0.0
 var veneno_restante := 0.0
 var veneno_por_segundo := 0.0
 var factor_lentitud_veneno := 1.0
@@ -134,13 +142,14 @@ func _calcular_avance(delta: float) -> float:
 	return desplazamiento
 
 func aplicar_congelacion(duracion: float):
-	if muerto or is_queued_for_deletion() or duracion <= 0.0:
+	if muerto or is_queued_for_deletion() or duracion <= 0.0 or inmunidad_congelacion > 0.0:
 		return
-	congelacion_restante = maxf(congelacion_restante, duracion)
+	congelacion_restante = maxf(congelacion_restante, minf(duracion, CONGELACION_MAXIMA - congelacion_acumulada))
 	queue_redraw()
 
 func remover_congelacion():
 	congelacion_restante = 0.0
+	congelacion_acumulada = 0.0
 	if efecto_movimiento.elemento == "glacies":
 		efecto_movimiento.limpiar()
 	queue_redraw()
@@ -307,6 +316,11 @@ func _physics_process(delta: float):
 	if muerto or get_parent().is_queued_for_deletion() or renacio != ya_renacio:
 		return
 	var tiempo_congelado := minf(delta, congelacion_restante)
+	inmunidad_congelacion = maxf(0.0, inmunidad_congelacion - delta)
+	congelacion_acumulada += tiempo_congelado
+	if congelacion_restante > 0.0 and congelacion_restante <= delta:
+		inmunidad_congelacion = INMUNIDAD_CONGELACION
+		congelacion_acumulada = 0.0
 	congelacion_restante = maxf(0.0, congelacion_restante - delta)
 	lentitud_restante = maxf(0.0, lentitud_restante - delta)
 	if lentitud_restante == 0.0:

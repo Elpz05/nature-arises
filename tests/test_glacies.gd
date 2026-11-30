@@ -99,6 +99,22 @@ func _run():
 	_check(near.congelacion_restante == 2.0, "Repeated freezes refresh without adding durations")
 	near._physics_process(2.5)
 	_check(is_equal_approx(near.get_parent().progress - before, near.velocidad * 0.5) and near.congelacion_restante == 0.0, "Movement resumes for the unfrozen fraction of a long frame")
+	# Post-thaw immunity: a Glacies tower (2 s freeze, 1 shot/s) must not lock a beast forever.
+	near.aplicar_congelacion(2.0)
+	_check(near.congelacion_restante == 0.0 and near.inmunidad_congelacion > 0.0, "A freshly thawed beast ignores a new freeze")
+	near._physics_process(near.INMUNIDAD_CONGELACION)
+	near.aplicar_congelacion(2.0)
+	_check(near.congelacion_restante == 2.0, "Freezing works again once the immunity expires")
+	near._physics_process(2.0)
+	var chained = _enemy(level, "aqua", 600.0)
+	var start: float = chained.get_parent().progress
+	for second in 20:
+		chained.aplicar_congelacion(2.0)
+		for step in 10:
+			chained._physics_process(0.1)
+	_check(chained.get_parent().progress - start >= chained.velocidad * 6.0, "Freezing every second still lets a beast advance")
+	_check(chained.congelacion_restante <= chained.CONGELACION_MAXIMA, "A refreshed freeze chain never exceeds its cap")
+	chained.get_parent().free()
 	var fire = _enemy(level, "flamma", 300.0)
 	shot._golpear(fire)
 	_check(is_equal_approx(fire.vida, 447.7), "Flamma receives 2.3 damage from Glacies")
@@ -111,6 +127,7 @@ func _run():
 	flame.dano = 40
 	level.arboles.add_child(flame)
 	flame.set_process(false)
+	near.inmunidad_congelacion = 0.0
 	near.aplicar_congelacion(2.0)
 	var hp: float = near.vida
 	flame._golpear(near)
