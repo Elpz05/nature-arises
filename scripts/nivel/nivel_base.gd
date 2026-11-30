@@ -1709,7 +1709,7 @@ func _mostrar_info_torre(celda: Vector2i):
 	if datos.nivel_congelacion > 0 or clima == "ventisca":
 		detalles.append("Escarcha %d/3%s" % [datos.nivel_congelacion, " · Protegido por Flamma" if datos.protegido_ventisca else ""])
 	if clima == "derrumbe" and arbol.elemento == "terra":
-		detalles.append("Rocas absorbidas %d/3" % datos.golpes_derrumbe)
+		detalles.append("Rocas absorbidas %d/%d" % [datos.golpes_derrumbe, datos.rocas_maximas])
 	if datos.bono_geiser > 0.0:
 		detalles.append("Géiser: cadencia +25%% por %.1f s" % datos.bono_geiser)
 	if datos.congelado_por_aura:

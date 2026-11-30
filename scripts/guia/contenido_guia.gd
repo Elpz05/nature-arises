@@ -38,7 +38,7 @@ const LECCIONES := [
 	],
 	[
 		["Aviso de roca", "Cada 15 s cae una roca de arriba abajo. La franja naranja marca la columna 2.5 s antes. Sin Terra, la caída destruye las unidades de esa columna."],
-		["Escudo de Terra", "Pon Terra en un puesto alto de la columna para proteger lo que quede debajo. Bloquea tres rocas y se rompe con la tercera. Si el aviso cae en una columna sin puesto, evita invertir allí hasta que pase."],
+		["Escudo de Terra", "Pon Terra en un puesto alto de la columna para proteger lo que quede debajo. Bloquea 3 rocas pequeño, 4 mediano y 5 grande, y se rompe con la última. Si el aviso cae en una columna sin puesto, evita invertir allí hasta que pase."],
 	],
 	[
 		["Radiación · cada 8 s en ronda", "Cada pulso quita 6 HP a los árboles. Aqua reduce el daño a 3 HP para sus vecinos de arriba, abajo, izquierda y derecha. Venenum es inmune."],

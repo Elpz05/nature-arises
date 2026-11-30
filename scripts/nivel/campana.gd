@@ -233,7 +233,7 @@ const ETAPAS := [
 	},
 	{
 		"nombre": "El desfiladero", "clima": "derrumbe", "agua": 16,
-		"consejo": "Terra detiene tres rocas por columna. Coloca tus atacantes detrás de la barrera y repón las defensas que caigan.",
+		"consejo": "Terra detiene de 3 a 5 rocas por columna según su tamaño. Coloca tus atacantes detrás de la barrera y repón las defensas que caigan.",
 		"plantas": [], "ataques": [], "intervalos": [2.6, 2.4, 2.2, 2.0, 1.8],
 		"rondas": [[{"terra:pequeno": 3}, {"natura:mediano": 2}],
 			{"electricitas:mediano": 2, "aqua:mediano": 3},

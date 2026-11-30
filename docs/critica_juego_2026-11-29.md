@@ -121,6 +121,20 @@ Texto original:
 
 ## 4. Mecánicas
 
+> **Actualización tras revisarlo con el código:**
+> - **Terra (corregido):** ahora detiene 3, 4 o 5 rocas según su tamaño, así que
+>   mejorarlo también sirve en el derrumbe (`arbol.ROCAS_TERRA`).
+> - **Venenum frente a Flamma (no era un problema):** Venenum cuesta 10/12/14
+>   gotas frente a 3/4/5. Por gota invertida, Flamma rinde más en área.
+> - **Aqua (no era un problema):** sus 100 de vida fijos son deliberados (las
+>   pruebas lo fijan): es un árbol económico frágil, y mejorarlo duplica o
+>   triplica el agua que produce.
+> - **«Sin poza» (se mantiene):** el botón ya explica por qué no se puede plantar.
+> - Sigue abierto: demasiados elementos para 8 niveles, y que mejorar cure la
+>   vida del árbol por completo, lo que favorece mejorar frente a diversificar.
+
+Texto original:
+
 - **Siete elementos con «piedra-papel-tijera» es demasiado para 8 niveles.**
   Se desbloquea casi un elemento por nivel y cada uno trae inmunidades y
   excepciones: Aqua es inmune al fuego, Terra bloquea, Aqua atraviesa a Terra,

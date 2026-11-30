@@ -91,6 +91,9 @@ var protegido_radiacion := false
 var nivel_congelacion := 0
 var protegido_ventisca := false
 var golpes_derrumbe := 0
+# Rocas que Terra detiene antes de romperse, según su tamaño: mejorarlo también
+# lo hace más resistente al derrumbe.
+const ROCAS_TERRA := {"pequeno": 3, "mediano": 4, "grande": 5}
 var bono_geiser_restante := 0.0
 var indicadores: Node2D
 
@@ -141,9 +144,12 @@ func recibir_roca():
 	if elemento == "terra":
 		golpes_derrumbe += 1
 		queue_redraw()
-		if golpes_derrumbe < 3:
+		if golpes_derrumbe < rocas_maximas():
 			return
 	recibir_dano(vida)
+
+func rocas_maximas() -> int:
+	return ROCAS_TERRA[tamano]
 
 func indicar_proteccion_radiacion(protegido: bool):
 	if protegido_radiacion != protegido:
@@ -222,6 +228,7 @@ func obtener_estadisticas() -> Dictionary:
 		"nivel_congelacion": nivel_congelacion,
 		"protegido_ventisca": protegido_ventisca,
 		"golpes_derrumbe": golpes_derrumbe,
+		"rocas_maximas": rocas_maximas(),
 		"bono_geiser": bono_geiser_restante,
 		"congelado_por_aura": congelado_por_aura,
 		"intoxicado_por_aura": intoxicado_por_aura,
