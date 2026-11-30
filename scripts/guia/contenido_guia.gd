@@ -99,11 +99,11 @@ static func como_jugar() -> Array:
 			["3. Refuerza", "La barra sobre cada árbol muestra su vida. Selecciónalo para ver su nivel y sus estadísticas. Pulsa Mejorar en la ficha o usa la acción Mejorar Árbol. La pala libera la parcela sin devolver el agua."],
 		]},
 		{"titulo": "Terreno y agua", "secciones": [
-			["Parcela seca", "El cuadrado marca una parcela para árboles de secano.", "parcela"],
-			["Puesto de Terra", "Las barras señalan lugares recomendados para bloquear el camino.", "puesto_terra"],
-			["Poza de Aqua", "Planta Aqua en las casillas con la gota azul.", "gota"],
-			["Pozo", "Guarda hasta cinco gotas durante la ronda. Confirma sobre la gota llena para recoger la reserva.", "gota", true],
-			["Entrada", "La puerta marca el inicio. Las flechas siguen el sentido del camino.", "entrada"],
+			["Parcela seca", "La tierra labrada marca una parcela para árboles de secano.", "parcela"],
+			["Puesto de Terra", "Las losas de piedra del camino señalan dónde conviene bloquearlo.", "puesto_terra"],
+			["Poza de Aqua", "Planta Aqua en las pozas de agua.", "gota"],
+			["Pozo", "Guarda hasta cinco gotas durante la ronda. Cuando el agua brilla, confirma sobre el pozo para recogerla.", "gota", true],
+			["Entrada", "La cueva marca por dónde salen las bestias. Las flechas siguen el sentido del camino.", "entrada"],
 			["Árbol Madre", "Defiende el árbol al final de la ruta. Las bestias que llegan le quitan vida.", "meta"],
 		]},
 		{"titulo": "Combate y controles", "secciones": [

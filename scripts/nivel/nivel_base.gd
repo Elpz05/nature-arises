@@ -576,14 +576,22 @@ func _marcar_terreno():
 	add_child(marcas)
 	move_child(marcas, arboles.get_index())
 
+const MARCAS = preload("res://scripts/nivel/marcas_mundo.gd")
+
+# Las marcas son parte del mundo (tierra labrada, poza, losas); destacada solo
+# añade el resalte de casilla válida encima de la marca ya dibujada.
 func _dibujar_parcela(lienzo: Node2D, celda: Vector2i, id: String, destacada := false):
 	var centro := lienzo.to_local(suelo.to_global(suelo.map_to_local(celda)))
-	var parcela := Rect2(centro - Vector2.ONE * 24, Vector2.ONE * 48)
-	var fondo := Color(0.10, 0.18, 0.18, 0.68) if id == "gota" else Color(0.12, 0.14, 0.13, 0.62)
 	if destacada:
-		fondo = Color(0.16, 0.46, 0.35, 0.85)
-	lienzo.draw_rect(parcela, fondo)
-	ICONOS.dibujar(lienzo, id, centro, 3.1, false, destacada)
+		MARCAS.resalte(lienzo, centro)
+		return
+	match id:
+		"gota":
+			MARCAS.poza(lienzo, centro)
+		"puesto_terra":
+			MARCAS.puesto_terra(lienzo, centro)
+		_:
+			MARCAS.parcela(lienzo, centro)
 
 func _dibujar_ruta_principal(lienzo: Node2D):
 	var celdas := _celdas_de(puntos_ruta)
@@ -598,7 +606,7 @@ func _dibujar_ruta_principal(lienzo: Node2D):
 		var cola := centro - direccion * 5.0
 		lienzo.draw_polyline(PackedVector2Array([cola + lado, punta, cola - lado]), Color(0.07, 0.14, 0.17, 0.52), 4.0, true)
 	var entrada := lienzo.to_local(suelo.to_global(suelo.map_to_local(celdas[0])))
-	ICONOS.dibujar(lienzo, "entrada", entrada, 2.9)
+	MARCAS.entrada(lienzo, entrada)
 
 func _generar_curva():
 	ruta.curve = _curva_de(puntos_ruta, ruta)
