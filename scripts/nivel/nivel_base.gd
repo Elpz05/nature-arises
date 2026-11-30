@@ -1235,7 +1235,8 @@ func _ganar_nivel():
 		if not ataques_ganados.has(i):
 			nombres_ataques.append(i)
 
-	var guardado_correcto := not es_campana or Guardado.registrar_victoria(numero_nivel)
+	var estrellas: int = Guardado.calcular_estrellas(arbol_meta.vida, arbol_meta.vida_maxima)
+	var guardado_correcto := not es_campana or Guardado.registrar_victoria(numero_nivel, estrellas)
 	if victoria_escena == null:
 		push_error("Falta asignar Victoria Escena en el Inspector del nivel")
 		return
@@ -1249,6 +1250,7 @@ func _ganar_nivel():
 	v.desbloqueos = nombres
 	v.desbloqueos_ataques = nombres_ataques
 	v.guardado_correcto = guardado_correcto
+	v.estrellas = estrellas if es_campana else 0
 	add_child(v)
 	get_tree().paused = true
 

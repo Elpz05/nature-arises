@@ -210,6 +210,20 @@ Problemas, de mayor a menor:
 
 ## 6. El juego en general
 
+> **Actualización:**
+> - **Progreso (hecho):** cada nivel da de 1 a 3 estrellas según la vida final
+>   del Árbol Madre (1 por ganar, 2 desde la mitad, 3 desde el 90 %). Se guarda
+>   la mejor marca por partida, la victoria las muestra y el menú de partidas
+>   permite rejugar cualquier nivel alcanzado viendo sus estrellas. Con la
+>   dificultad actual, el plan de referencia suele sacar 2: la tercera exige
+>   jugar mejor.
+> - **Identidad visual (pendiente):** necesita arte de tiles, caminos y
+>   decorado a la altura del menú; no es algo que se resuelva con código.
+> - **Enseñar sin texto (pendiente):** requiere rediseñar la primera ronda de
+>   cada nivel y probarlo con jugadores.
+
+Texto original:
+
 - **Falta identidad jugable.** La propuesta, árboles que defienden la
   naturaleza contra espíritus elementales, es simpática y el arte del menú
   la vende bien. Pero dentro de los niveles todo se ve como prototipo:

@@ -90,7 +90,8 @@ func _run():
 		_check(victory != null, "Both levels must create a victory overlay")
 		var texts: Array = []
 		for child in victory.contenedor.get_children():
-			texts.append(child.text)
+			if "text" in child:
+				texts.append(child.text)
 		_check(victory.campana_finalizada == (index == singleton.NIVELES.size() - 1), "Only the final level must display campaign completion")
 		_check(texts.has("Siguiente nivel") == (index < singleton.NIVELES.size() - 1), "The final screen must not offer another level")
 		if index == singleton.NIVELES.size() - 1:
