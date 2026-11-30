@@ -50,8 +50,29 @@ const SPRITES_MEDIANOS := {
 }
 const SPRITE_FLAMMA_GRANDE = preload("res://sprites/beasts/flamma/big/idle/beast_flamma_big_idle.png")
 const DURACION_FOTOGRAMA := 0.25
-# Las bestias deben leerse de un vistazo: su elemento decide la defensa.
-const ESCALA_SPRITE_ANIMADO := 2.8
+# Tamaño en pantalla del dibujo de cada talla (px del tablero, casilla de 64 y
+# camino de ~46): se lee de un vistazo sin desbordar el camino.
+const TAMANO_VISUAL := {"pequeno": 36.0, "mediano": 44.0, "grande": 52.0}
+# Zona realmente dibujada de cada tira de idle (unión de sus 6 fotogramas, en px
+# del fotograma de 32). Precalculada: leer píxeles en tiempo de ejecución
+# retiene texturas. Si se cambia un sprite, recalcular con su get_used_rect().
+const ZONAS_DIBUJO := {
+	"res://sprites/beasts/aqua/little/idle/beast_aqua_little_idle.png": Rect2(9, 18, 12, 13),
+	"res://sprites/beasts/aqua/medium/idle/beast_aqua_medium_idle.png": Rect2(6, 13, 20, 18),
+	"res://sprites/beasts/electricitas/little/idle/beast_electricitas_little_idle.png": Rect2(7, 11, 15, 20),
+	"res://sprites/beasts/electricitas/medium/idle/beast_electricitas_medium_idle.png": Rect2(3, 5, 24, 26),
+	"res://sprites/beasts/flamma/big/idle/beast_flamma_big_idle.png": Rect2(1, 0, 27, 31),
+	"res://sprites/beasts/flamma/little/idle/beast_flamma_little_idle.png": Rect2(3, 12, 18, 19),
+	"res://sprites/beasts/flamma/medium/idle/beast_flamma_medium_idle.png": Rect2(1, 2, 25, 29),
+	"res://sprites/beasts/glacies/little/idle/beast_glacies_little_idle.png": Rect2(8, 18, 14, 13),
+	"res://sprites/beasts/glacies/medium/idle/beast_glacies_medium_idle.png": Rect2(6, 9, 20, 22),
+	"res://sprites/beasts/natura/little/idle/beast_natura_little_idle.png": Rect2(6, 14, 16, 17),
+	"res://sprites/beasts/natura/medium/idle/beast_natura_medium_idle.png": Rect2(4, 8, 22, 23),
+	"res://sprites/beasts/terra/little/idle/beast_terra_little_idle.png": Rect2(6, 15, 17, 16),
+	"res://sprites/beasts/terra/medium/idle/beast_terra_medium_idle.png": Rect2(5, 5, 24, 26),
+	"res://sprites/beasts/venenum/little/idle/beast_venenum_little_idle.png": Rect2(4, 15, 22, 16),
+	"res://sprites/beasts/venenum/medium/idle/beast_venenum_medium_idle.png": Rect2(3, 11, 28, 20),
+}
 
 var tiempo_animacion := 0.0
 
@@ -251,7 +272,9 @@ func _draw():
 		draw_arc(Vector2.ZERO, radio, 0.0, TAU, 32, EfectoElemental.COLORES[efecto_movimiento.elemento], 2.0, true)
 	if not efecto_dano.elemento.is_empty():
 		draw_arc(Vector2.ZERO, radio + 4.0, 0.0, TAU, 32, EfectoElemental.COLORES[efecto_dano.elemento], 2.0, true)
-	var y: float = -colision.shape.radius * colision.scale.y - 11.0
+	# La barra va justo encima del dibujo (en sprites animados, su tamaño visual).
+	var alto_dibujo: float = TAMANO_VISUAL[tamano] / 2.0 if sprite.hframes > 1 else colision.shape.radius * colision.scale.y
+	var y: float = -alto_dibujo - 7.0
 	ICONOS.dibujar_vida(self, Vector2(0, y), 38.0, obtener_porcentaje_vida())
 	ICONOS.dibujar_fila(self, obtener_iconos_combate(), Vector2(0, y - 13), 76.0)
 
@@ -283,11 +306,19 @@ func _aplicar_sprite():
 	if visual.animado:
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		sprite.modulate = Color.WHITE
-		sprite.scale = escala * ESCALA_SPRITE_ANIMADO
+		# Las criaturas no están centradas en su fotograma de 32 px (suelen
+		# ocupar la parte baja): se centran sobre el camino y se ajusta el tamaño.
+		var zona := _zona_dibujo(visual.textura, visual.fotogramas)
+		var cuadro := Vector2(visual.textura.get_width() / float(visual.fotogramas), visual.textura.get_height())
+		sprite.scale = Vector2.ONE * TAMANO_VISUAL[tamano] / maxf(zona.size.x, zona.size.y)
+		sprite.offset = cuadro / 2.0 - zona.get_center()
 	elif {"pequeno": textura_pequeno, "mediano": textura_mediano, "grande": textura_grande}[tamano] != null:
 		sprite.scale = escala_sprite_base
 	else:
 		sprite.scale = escala_sprite_base * escala
+
+static func _zona_dibujo(textura: Texture2D, fotogramas: int) -> Rect2:
+	return ZONAS_DIBUJO.get(textura.resource_path, Rect2(Vector2.ZERO, Vector2(textura.get_width() / float(fotogramas), textura.get_height())))
 
 func _physics_process(delta: float):
 	if muerto or is_queued_for_deletion() or get_parent().is_queued_for_deletion():
