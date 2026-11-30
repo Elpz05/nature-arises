@@ -45,7 +45,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
 
 [node name="Fila" type="HFlowContainer" parent="Barra" unique_id=82852815]
 layout_mode = 2
-theme_override_constants/h_separation = 12
+theme_override_constants/h_separation = 40
 theme_override_constants/v_separation = 4
 alignment = 1
 

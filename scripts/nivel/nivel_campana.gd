@@ -6,3 +6,4 @@ func _configurar_nivel():
 	catalogo.configurar_progreso(self, numero_nivel)
 	clima = catalogo.ETAPAS[numero_nivel].clima
 	intensidad_tormenta = "mediano"
+	musica_nivel = catalogo.musica_para_nivel(numero_nivel)

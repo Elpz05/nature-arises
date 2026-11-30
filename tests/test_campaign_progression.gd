@@ -143,12 +143,7 @@ func _run():
 				var wet: bool = level._se_puede_plantar(cell, 2)
 				var terra: bool = level._se_puede_plantar(cell, 3)
 				_check(dry == level.parcelas_secano.has(cell) and wet == level.celdas_inundadas.has(cell), "Dry and wet planting must match authored plots")
-				var junto_al_camino := false
-				for direccion in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-					junto_al_camino = junto_al_camino or level._es_camino(cell + direccion)
-				var camino_seco: bool = level._celda_valida_terreno(cell) and level._es_camino(cell) and not wet
-				var terra_esperada: bool = level.puestos_terra.has(cell) if index == 5 else camino_seco or (dry and junto_al_camino)
-				_check(terra == terra_esperada, "Terra obeys the winter posts and the other stages' original rules")
+				_check(terra == level.puestos_terra.has(cell), "Terra can only be planted on its marked posts in every stage")
 				if dry or wet:
 					legal += 1
 		_check(level.limitar_plantado and legal >= 18 and legal <= 30, "Every campaign stage offers a real choice of build sites, still finite")

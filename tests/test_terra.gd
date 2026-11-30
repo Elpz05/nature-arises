@@ -30,6 +30,9 @@ func _run():
 		])
 		root.add_child(level)
 		level.set_process(false)
+		_check(level.terra_solo_puestos, "Campaign stages only accept Terra on its marked posts")
+		# The rest exercises generic Terra mechanics, including grass Terra.
+		level.terra_solo_puestos = false
 		var road := Vector2i(4, level.puntos_ruta[0].y)
 		level.puestos_terra.append(road)
 		level.parcelas_secano.append(Vector2i(4, 3 if index == 1 else 4))
@@ -38,7 +41,8 @@ func _run():
 		_check(level._se_puede_plantar(remota, 0) and not level._se_puede_plantar(remota, 3), "Terra cannot use a dry plot far from the road")
 		if index == 1:
 			level.puestos_terra.append(Vector2i(26, 8))
-		var entry := 224.0
+		# Road cell x=4: centre 256, cell edge 224, minus the stopping margin.
+		var entry: float = 224.0 - level.MARGEN_BARRERA
 		level._on_semilla_pulsada(3, false)
 		_check(level.seleccion_tipo == "", "Terra respects campaign unlocks")
 		level.hud.SEMILLAS_ACTIVAS = [0, 1, 2, 3]
@@ -117,7 +121,7 @@ func _run():
 			fire.get_parent().progress = offset - 33.0
 			fire.recarga_contacto = 0.0
 			fire._physics_process(0.1)
-			_check(blocker.vida == 900 and is_equal_approx(fire.get_parent().progress, offset - 64.0), "Blocking and knockback follow the shortcut's vertical segment")
+			_check(blocker.vida == 900 and is_equal_approx(fire.get_parent().progress, offset - 64.0 - level.MARGEN_BARRERA), "Blocking and knockback follow the shortcut's vertical segment")
 		level.terminado = true
 		before = nature.get_parent().progress
 		nature._physics_process(10.0)

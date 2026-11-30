@@ -174,6 +174,26 @@ const MAPAS := [
 	},
 ]
 
+# Música de cada nivel. Para cambiar una canción basta con reemplazar el
+# archivo (o cambiar aquí la ruta); se reproduce en bucle.
+const MUSICA := [
+	"res://audios/nivel_musica/nivel_0/Forest 03.ogg",
+	"res://audios/nivel_musica/nivel_1/Beach_01.ogg",
+	"res://audios/nivel_musica/nivel_2/Swamp 01.ogg",
+	"res://audios/nivel_musica/nivel_3/energystorm.mp3",
+	"res://audios/nivel_musica/nivel_4/Desert 01.ogg",
+	"res://audios/nivel_musica/nivel_5/Snow 02.ogg",
+	"res://audios/nivel_musica/nivel_6/lasso_lady.ogg",
+	"res://audios/nivel_musica/nivel_7/song21.mp3",
+]
+
+static func musica_para_nivel(numero: int) -> AudioStream:
+	var ruta: String = MUSICA[clampi(numero, 0, MUSICA.size() - 1)]
+	var cancion := load(ruta) as AudioStream if ResourceLoader.exists(ruta) else null
+	if cancion != null and "loop" in cancion:
+		cancion.loop = true
+	return cancion
+
 const ETAPAS := [
 	{
 		"nombre": "Primeras raíces", "clima": "despejado", "agua": 3,
@@ -286,7 +306,8 @@ static func configurar_progreso(nivel, numero: int):
 	nivel.limitar_plantado = true
 	nivel.parcelas_secano.assign(mapa.secano)
 	nivel.puestos_terra.assign(mapa.get("terra", []))
-	nivel.terra_solo_puestos = mapa.get("terra_solo_puestos", false)
+	# En la campaña, Terra solo se planta en sus puestos marcados.
+	nivel.terra_solo_puestos = true
 	nivel.celdas_inundadas.assign(mapa.get("agua", []))
 	nivel.titulo_nivel = datos.nombre
 	nivel.consejo_nivel = datos.consejo

@@ -109,7 +109,7 @@ const PASOS_VELOCIDAD := [8, 8, 16, 32]
 # Bestias extra por ronda en la campaña, como fracción del plan (índice = nivel).
 const REFUERZO_CAMPANA := [0.2, 0.7, 0.6, 0.5, 1.0, 0.4, 0.5, 0.6]
 # Vida extra de las bestias en la campaña (índice = nivel), sobre _ajuste_ronda.
-const VIDA_CAMPANA := [2.2, 1.8, 1.9, 1.6, 1.6, 0.8, 0.9, 1.33]
+const VIDA_CAMPANA := [2.2, 1.8, 1.75, 1.35, 1.6, 0.8, 0.9, 1.33]
 # Velocidad extra (índice = nivel): presiona sin alargar las rondas.
 const VELOCIDAD_CAMPANA := [1.0, 1.0, 1.0, 1.0, 1.1, 1.0, 1.0, 1.12]
 # El desafío opcional repite su receta este número de veces.
@@ -378,9 +378,9 @@ func _crear_hud():
 	if limitar_plantado:
 		var leyenda := "Cuadros: árboles"
 		if not puestos_terra.is_empty():
-			leyenda += " · Terra solo en barras" if terra_solo_puestos else " · Barras: Terra"
+			leyenda += " · Terra solo en las losas" if terra_solo_puestos else " · Losas: Terra"
 		if not celdas_inundadas.is_empty():
-			leyenda += " · Gotas: Aqua"
+			leyenda += " · Pozas: Aqua"
 		hud.leyenda_terreno = leyenda
 	if not titulo_nivel.is_empty():
 		hud.mostrar_mision("%d/%d · %s" % [numero_nivel + 1, Guardado.NIVELES.size(), titulo_nivel], consejo_nivel)
@@ -574,7 +574,8 @@ func _marcar_terreno():
 				_dibujar_parcela(marcas, celda, "puesto_terra")
 	)
 	add_child(marcas)
-	move_child(marcas, arboles.get_index())
+	# Las marcas son suelo: debajo de las bestias (ruta) y de los árboles.
+	move_child(marcas, mini(ruta.get_index(), arboles.get_index()))
 
 const MARCAS = preload("res://scripts/nivel/marcas_mundo.gd")
 
@@ -680,10 +681,18 @@ func _marcar_atajos():
 	)
 	add_child(marcas)
 
+# Fracción del paso entre la última casilla y el Árbol Madre que recorren las
+# bestias: llegan hasta su tronco en lugar de detenerse a su lado.
+const LLEGADA_AL_ARBOL := 0.55
+
 func _curva_de(puntos: Array, destino: Path2D) -> Curve2D:
 	var curva := Curve2D.new()
 	for celda in puntos:
 		curva.add_point(destino.to_local(suelo.to_global(suelo.map_to_local(celda))))
+	var ultima: Vector2i = puntos[-1]
+	if absi(ultima.x - celda_arbol_madre.x) + absi(ultima.y - celda_arbol_madre.y) == 1:
+		var final := suelo.map_to_local(ultima).lerp(suelo.map_to_local(celda_arbol_madre), LLEGADA_AL_ARBOL)
+		curva.add_point(destino.to_local(suelo.to_global(final)))
 	return curva
 
 func _ruta_para_tipo(tipo: String) -> Path2D:
@@ -1109,6 +1118,8 @@ func _resolver_avance_terra(bestia, desde: float, hasta: float) -> float:
 	bloqueo.recibir_dano(bestia.DANO_CONTACTO.get(bestia.tipo, 0))
 	return maxf(0.0, entrada - empuje)
 
+const MARGEN_BARRERA := 20.0
+
 func _primera_barrera(recorrido: Path2D, desde: float, hasta: float) -> Dictionary:
 	var distancias: Dictionary = _distancias_por_ruta[recorrido]
 	var primera_entrada := INF
@@ -1120,7 +1131,8 @@ func _primera_barrera(recorrido: Path2D, desde: float, hasta: float) -> Dictiona
 		if not distancias.has(celda):
 			continue
 		var offset: float = distancias[celda]
-		var entrada := maxf(0.0, offset - TAM_CELDA * 0.5)
+		# Las bestias se detienen delante de la roca, no con medio cuerpo debajo.
+		var entrada := maxf(0.0, offset - TAM_CELDA * 0.5 - MARGEN_BARRERA)
 		var salida := offset + TAM_CELDA * 0.5
 		# Comprueba todo el tramo, para no atravesar Terra con un delta grande.
 		if desde > salida or hasta < entrada:

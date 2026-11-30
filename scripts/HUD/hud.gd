@@ -244,7 +244,22 @@ func _ready():
 	boton_velocidad.tooltip_text = "Alternar velocidad: 1× / 2× / 4× / 8×"
 	boton_velocidad.pressed.connect(func(): velocidad_solicitada.emit())
 	acciones.add_child(boton_velocidad)
-	boton_pausa = _crear_opcion("Pausa")
+	boton_pausa = _crear_opcion("")
+	boton_pausa.accessibility_name = "Pausa"
+	# Símbolo de pausa dibujado (dos barras): la fuente pixel no lo incluye.
+	var simbolo := Control.new()
+	simbolo.name = "SimboloPausa"
+	simbolo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	simbolo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	simbolo.draw.connect(func():
+		var alto := 26.0 * _escala_ui
+		var ancho := 8.0 * _escala_ui
+		var centro := simbolo.size / 2.0 + Vector2(18.0 * _escala_ui, 0)
+		for lado in [-1.0, 1.0]:
+			simbolo.draw_rect(Rect2(centro + Vector2(lado * ancho * 0.9 - ancho / 2.0, -alto / 2.0), Vector2(ancho, alto)), Color("#f3ead2"))
+	)
+	boton_pausa.add_child(simbolo)
+	boton_pausa.resized.connect(simbolo.queue_redraw)
 	boton_pausa.pressed.connect(func(): pausa_solicitada.emit())
 	acciones.add_child(boton_pausa)
 	boton_cerrar_seleccion = _crear_opcion("× Cerrar")
@@ -261,7 +276,7 @@ func _ready():
 	panel_avisos_clima = _panel_del_tablero(Color("#ffcf72"))
 	_integrar_en_franja(panel_avisos_clima)
 	texto_avisos_clima = Label.new()
-	texto_avisos_clima.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	texto_avisos_clima.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	texto_avisos_clima.add_theme_color_override("font_color", Color("#ffda88"))
 	panel_avisos_clima.add_child(texto_avisos_clima)
 	_crear_indicaciones()
@@ -405,7 +420,9 @@ func _crear_bloque_ronda():
 	bloque_ronda = VBoxContainer.new()
 	bloque_ronda.name = "Ronda"
 	bloque_ronda.add_theme_constant_override("separation", 3)
-	bloque_ronda.custom_minimum_size.x = 430
+	# Ancho fijo para que nada salte al cambiar su contenido; el contenido va a
+	# la derecha, junto a PLANTAR, y el hueco queda en el borde exterior.
+	bloque_ronda.custom_minimum_size.x = 320
 	bloque_ronda.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var cabecera := HBoxContainer.new()
 	# Misma altura que la cabecera de PLANTAR, que crece con sus botones.
@@ -415,6 +432,7 @@ func _crear_bloque_ronda():
 	var titulo := titulo_base.duplicate() as Label
 	titulo.text = "RONDA"
 	titulo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	cabecera.add_child(titulo)
 	bloque_ronda.add_child(cabecera)
 	_contenido_ronda = VBoxContainer.new()
@@ -425,6 +443,7 @@ func _crear_bloque_ronda():
 	label_bestias_ronda.name = "Restantes"
 	label_bestias_ronda.add_theme_font_size_override("font_size", 28)
 	label_bestias_ronda.add_theme_color_override("font_color", Color("#fff1ae"))
+	label_bestias_ronda.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	label_bestias_ronda.hide()
 	_contenido_ronda.add_child(label_bestias_ronda)
 	$Barra/Fila.add_child(bloque_ronda)
@@ -438,6 +457,7 @@ func _crear_paneles_del_tablero():
 	previa_ronda.name = "PreviaRonda"
 	_integrar_en_franja(previa_ronda)
 	var previa := HBoxContainer.new()
+	previa.alignment = BoxContainer.ALIGNMENT_END
 	previa.add_theme_constant_override("separation", 24)
 	previa_ronda.add_child(previa)
 	_fila_retratos = HBoxContainer.new()
@@ -537,6 +557,7 @@ func _crear_indicaciones():
 		boton_ronda: "Iniciar Ronda", boton_desafio: "Alternar Desafio", boton_ola: "Detalles de Ronda",
 		boton_mejorar: "Mejorar Arbol", boton_prioridad: "Cambiar Prioridad", boton_guia: "Abrir Codice",
 		boton_cerrar_seleccion: "Atras", boton_cerrar_ficha: "Atras",
+		boton_velocidad: "Cambiar Velocidad", boton_pausa: "Pausa",
 	}
 	for boton: Button in acciones_boton:
 		var accion: String = acciones_boton[boton]
@@ -558,8 +579,11 @@ func _crear_detalle(contenedor: Container, tamano: int, lineas: int) -> Label:
 	var etiqueta := Label.new()
 	etiqueta.add_theme_font_size_override("font_size", tamano)
 	etiqueta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	etiqueta.max_lines_visible = -1 if contenedor in [informe, datos_ola, detalles] else lineas
-	etiqueta.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var en_panel := contenedor in [informe, datos_ola, detalles]
+	etiqueta.max_lines_visible = -1 if en_panel else lineas
+	# Con recorte, Godot 4.7 da a las etiquetas con ajuste de línea una altura
+	# mínima de 1 px y el panel de Detalles se veía vacío: en él no se recorta.
+	etiqueta.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING if en_panel else TextServer.OVERRUN_TRIM_ELLIPSIS
 	etiqueta.mouse_filter = Control.MOUSE_FILTER_PASS
 	contenedor.add_child(etiqueta)
 	return etiqueta
@@ -960,8 +984,9 @@ func _actualizar_atajo_casilla(boton: Button, atajo: String):
 
 func mostrar_velocidad(velocidad: int):
 	_velocidad = velocidad
-	var atajo := "LB+RB" if _mando else ControlesManager.etiqueta_accion("Cambiar Velocidad")
-	boton_velocidad.text = "%d×  %s" % [velocidad, atajo]
+	# Con teclado, la tecla va como icono (como en los demás botones); el mando
+	# usa dos botones a la vez y se indica con texto.
+	boton_velocidad.text = "%d×  LB+RB" % velocidad if _mando else "%d×" % velocidad
 
 func _actualizar_atajo_ronda():
 	boton_ronda.text = _texto_ronda
