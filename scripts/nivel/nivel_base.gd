@@ -516,7 +516,7 @@ func _generar_tablero():
 			suelo.set_cell(Vector2i(x, y), source_pasto, coords)
 
 func _crear_arte_bioma():
-	if clima not in ["volcan", "ventisca", "tormenta"] or DisplayServer.get_name() == "headless":
+	if not preload("res://scripts/nivel/arte_bioma.gd").PALETAS.has(clima) or DisplayServer.get_name() == "headless":
 		return
 	var arte := preload("res://scripts/nivel/arte_bioma.gd").new()
 	arte.nivel = self

@@ -2,38 +2,37 @@ extends Node2D
 
 # Paletas de suelo, sombra, luz, borde de camino, piso de camino y adoquín.
 const PALETAS := {
+	"despejado": ["#4f8a3a", "#3c6e2e", "#7fb052", "#5b4a2f", "#c9b27a", "#e0cd96"],
+	"lluvia": ["#3f6f55", "#2e5544", "#6a9a73", "#4a3b2c", "#a88a5b", "#c2a678"],
+	"tormenta": ["#3b4c57", "#273845", "#65747a", "#20313e", "#536972", "#6b8186"],
 	"volcan": ["#362b36", "#231e29", "#60404a", "#1e1b25", "#6d5054", "#88645e"],
 	"ventisca": ["#a3b9c4", "#748f9f", "#d6e3e2", "#4b687b", "#7b99a9", "#a1b7bf"],
-	"tormenta": ["#3b4c57", "#273845", "#65747a", "#20313e", "#536972", "#6b8186"],
+	"derrumbe": ["#8a6a4a", "#6b4f37", "#b08d63", "#3e2c20", "#c9a77a", "#ddc097"],
+	"radiacion": ["#3f4f2e", "#2c3a22", "#6e8a3a", "#25301b", "#8f9a5e", "#b5c27a"],
 }
 const DIRECCIONES := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
-const FIGURAS := {
-	"volcan": {
-		"basalto": [Vector2i(0, 8), Vector2i(1, 8), Vector2i(2, 9), Vector2i(28, 5),
-			Vector2i(29, 6), Vector2i(28, 7), Vector2i(29, 8), Vector2i(27, 9), Vector2i(28, 10),
-			Vector2i(13, 11), Vector2i(14, 11), Vector2i(14, 12), Vector2i(15, 12)],
-		"grieta": [Vector2i(0, 11), Vector2i(1, 11), Vector2i(2, 11), Vector2i(5, 8), Vector2i(6, 8),
-			Vector2i(7, 9), Vector2i(10, 12), Vector2i(11, 12), Vector2i(20, 6), Vector2i(21, 6), Vector2i(22, 6)],
-	},
-	"ventisca": {
-		"abeto": [Vector2i(0, 3), Vector2i(1, 3), Vector2i(2, 3), Vector2i(0, 4), Vector2i(1, 4),
-			Vector2i(2, 5), Vector2i(3, 5), Vector2i(1, 6), Vector2i(2, 6), Vector2i(0, 7),
-			Vector2i(27, 3), Vector2i(28, 4), Vector2i(29, 4), Vector2i(28, 5)],
-		"hielo": [Vector2i(9, 7), Vector2i(10, 7), Vector2i(11, 7), Vector2i(9, 8), Vector2i(10, 8),
-			Vector2i(11, 8), Vector2i(9, 9), Vector2i(10, 9), Vector2i(11, 9), Vector2i(10, 10),
-			Vector2i(17, 10), Vector2i(18, 10), Vector2i(18, 11), Vector2i(19, 11)],
-		"farol": [Vector2i(23, 5), Vector2i(25, 3), Vector2i(26, 3), Vector2i(26, 5), Vector2i(27, 4)],
-	},
-	"tormenta": {
-		"cresta": [Vector2i(28, 3), Vector2i(29, 3), Vector2i(28, 4), Vector2i(29, 5),
-			Vector2i(28, 6), Vector2i(29, 7), Vector2i(28, 8), Vector2i(29, 9), Vector2i(28, 10)],
-		"charco": [Vector2i(4, 5), Vector2i(5, 5), Vector2i(5, 6), Vector2i(6, 5), Vector2i(7, 5),
-			Vector2i(10, 8), Vector2i(11, 8), Vector2i(12, 8), Vector2i(11, 9),
-			Vector2i(18, 11), Vector2i(19, 11), Vector2i(19, 12), Vector2i(20, 12)],
-		"junco": [Vector2i(1, 6), Vector2i(2, 6), Vector2i(1, 7), Vector2i(2, 8),
-			Vector2i(8, 5), Vector2i(6, 6), Vector2i(17, 11), Vector2i(21, 12), Vector2i(22, 12)],
-	},
+# Decorado por bioma: figura -> peso. Las altas solo se ponen lejos del camino
+# para no tapar la lectura del combate.
+const DECORADO := {
+	"despejado": {"arbol": 3, "arbusto": 3, "flores": 4, "roca": 1},
+	"lluvia": {"junco": 3, "charco": 2, "arbusto": 2, "flores": 2},
+	"tormenta": {"cresta": 1, "charco": 2, "junco": 2, "roca": 1},
+	"volcan": {"basalto": 2, "grieta": 2, "roca": 1},
+	"ventisca": {"abeto": 4, "hielo": 1, "roca": 1, "farol": 0.4},
+	"derrumbe": {"pedrusco": 3, "roca": 2, "arbusto": 1},
+	"radiacion": {"cristal": 2, "toxico": 2, "tronco": 2, "roca": 1},
 }
+# Niveles que comparten clima pero necesitan identidad propia (índice = nivel).
+const BIOMAS_NIVEL := {2: "muralla"}
+const PALETAS_EXTRA := {
+	"muralla": ["#6f7f5e", "#56654a", "#97a37c", "#3d3a33", "#b7ad93", "#d0c7ad"],
+}
+const DECORADO_EXTRA := {
+	"muralla": {"pedrusco": 2, "roca": 3, "arbusto": 2, "flores": 1},
+}
+const ALTAS := ["arbol", "abeto", "basalto", "cresta", "pedrusco", "tronco", "cristal", "farol"]
+const DENSIDAD_LEJOS := 0.34
+const DENSIDAD_CERCA := 0.12
 
 var nivel
 var _paleta: Array[Color] = []
@@ -46,7 +45,7 @@ var _proximo_brillo := 0.0
 
 func _ready():
 	name = "DecoracionBioma"
-	for tono in PALETAS[nivel.clima]:
+	for tono in _paleta_bioma():
 		_paleta.append(Color(tono))
 	_conectar(nivel._celdas_de(nivel.puntos_ruta), _ruta)
 	for datos in nivel._atajos.values():
@@ -72,7 +71,7 @@ func _process(delta: float):
 func _dibujar_atmosfera(lienzo: Node2D):
 	# Detalle ambiental al borde del tablero, fuera de la lectura de combate.
 	var ancla := _centro(Vector2i(28, 15))
-	var tono := Color("#c17545") if nivel.clima == "volcan" else Color("#9bc9cc")
+	var tono: Color = {"volcan": Color("#c17545"), "radiacion": Color("#b8f27a"), "despejado": Color("#fff3b0"), "derrumbe": Color("#d9b98a")}.get(nivel.clima, Color("#9bc9cc"))
 	for i in range(18):
 		var avance := fposmod(i * 0.19 + _pulso * 0.14, 1.0)
 		var lado := Vector2(-((i * 71) % 570), ((i * 17) % 45) - avance * 26.0)
@@ -106,9 +105,11 @@ func _draw():
 	_relieve()
 	_camino(_atajos, Color("#34313b"), Color("#725548"), Color("#97725a"), 16.0)
 	_camino(_ruta, _paleta[3], _paleta[4], _paleta[5], 23.0)
-	for tipo in FIGURAS[nivel.clima]:
-		for celda in FIGURAS[nivel.clima][tipo]:
-			if not _reservadas.has(celda) and not _ruta.has(celda) and not _atajos.has(celda):
+	for y in range(nivel.FILAS_BLOQUEADAS, nivel.ALTO):
+		for x in range(nivel.ANCHO):
+			var celda := Vector2i(x, y)
+			var tipo := _decorado_para(celda)
+			if not tipo.is_empty():
 				_figura(tipo, _centro(celda), _mezcla(celda))
 	for celda in nivel.celdas_geiser:
 		_ventila(_centro(celda))
@@ -118,6 +119,40 @@ func _draw():
 	var canto := Color(_paleta[1], 0.82)
 	draw_rect(Rect2(origen + Vector2(0, alto - 5), Vector2(ancho, 5)), canto)
 	draw_rect(Rect2(origen + Vector2(ancho - 5, 0), Vector2(5, alto)), canto)
+
+func _paleta_bioma() -> Array:
+	var bioma: String = BIOMAS_NIVEL.get(nivel.numero_nivel, "")
+	return PALETAS_EXTRA[bioma] if PALETAS_EXTRA.has(bioma) else PALETAS[nivel.clima]
+
+# Elige (o no) una figura para la casilla, de forma determinista.
+func _decorado_para(celda: Vector2i) -> String:
+	if _reservadas.has(celda) or _ruta.has(celda) or _atajos.has(celda):
+		return ""
+	var cerca := false
+	for dx in range(-1, 2):
+		for dy in range(-1, 2):
+			var vecina := celda + Vector2i(dx, dy)
+			if _ruta.has(vecina) or _atajos.has(vecina) or _reservadas.has(vecina):
+				cerca = true
+	var azar := (_mezcla(celda, 7) % 1000) / 1000.0
+	if azar >= (DENSIDAD_CERCA if cerca else DENSIDAD_LEJOS):
+		return ""
+	var bioma: String = BIOMAS_NIVEL.get(nivel.numero_nivel, "")
+	var pesos: Dictionary = DECORADO_EXTRA[bioma] if DECORADO_EXTRA.has(bioma) else DECORADO[nivel.clima]
+	var total := 0.0
+	for tipo in pesos:
+		if not (cerca and ALTAS.has(tipo)):
+			total += pesos[tipo]
+	if total <= 0.0:
+		return ""
+	var tirada := (_mezcla(celda, 11) % 1000) / 1000.0 * total
+	for tipo in pesos:
+		if cerca and ALTAS.has(tipo):
+			continue
+		tirada -= pesos[tipo]
+		if tirada < 0.0:
+			return tipo
+	return ""
 
 func _suelo(celda: Vector2i):
 	var esquina := _centro(celda) - Vector2.ONE * 32
@@ -223,6 +258,54 @@ func _figura(tipo: String, punto: Vector2, variante: int):
 				var pie := punto + Vector2(-14 + i * 5, 19)
 				var rama := PackedVector2Array([pie, pie + Vector2(2, -17), pie + Vector2(8, -23 - (variante >> i) % 9)])
 				draw_polyline(rama, Color("#84927d") if i % 2 == 0 else Color("#556d65"), 3)
+		"arbol":
+			_faceta(punto, [Vector2(-22, 24), Vector2(-6, 18), Vector2(20, 21), Vector2(24, 28), Vector2(-14, 30)], Color(_paleta[1], 0.85))
+			draw_rect(Rect2(punto + Vector2(-4, 4), Vector2(8, 22)), Color("#5a3f28"))
+			var copa_verde := Color("#2f6b2a").lerp(Color("#3f8236"), (variante % 4) * 0.25)
+			draw_circle(punto + Vector2(-9, -6), 15, copa_verde)
+			draw_circle(punto + Vector2(10, -8), 14, copa_verde.darkened(0.08))
+			draw_circle(punto + Vector2(0, -19), 15, copa_verde.lightened(0.06))
+			draw_circle(punto + Vector2(-4, -22), 5, Color(copa_verde.lightened(0.3), 0.8))
+		"arbusto":
+			var hoja := _paleta[1].lerp(Color("#2f5d27"), 0.6)
+			draw_circle(punto + Vector2(-9, 10), 10, hoja)
+			draw_circle(punto + Vector2(8, 11), 9, hoja.darkened(0.1))
+			draw_circle(punto + Vector2(0, 3), 11, hoja.lightened(0.08))
+			draw_rect(Rect2(punto + Vector2(-3, -2), Vector2(5, 3)), Color(hoja.lightened(0.35), 0.8))
+		"flores":
+			var tonos := [Color("#f2d35b"), Color("#e8eef0"), Color("#d77ab8"), Color("#e56b4e")]
+			for k in range(5):
+				var marca := (variante >> (k * 2)) & 1023
+				var pos := punto + Vector2(-22 + (marca % 44), -18 + ((marca >> 3) % 36))
+				draw_rect(Rect2(pos + Vector2(0, 4), Vector2(2, 5)), Color("#2f5d27"))
+				draw_rect(Rect2(pos, Vector2(5, 5)), tonos[(variante + k) % tonos.size()])
+		"roca":
+			_faceta(punto, [Vector2(-18, 14), Vector2(-14, 0), Vector2(-3, -7), Vector2(12, -5),
+				Vector2(19, 8), Vector2(12, 17), Vector2(-10, 18)], Color("#7d7f7c").lerp(_paleta[1], 0.35))
+			_faceta(punto, [Vector2(-14, 0), Vector2(-3, -7), Vector2(12, -5), Vector2(2, 3)], Color("#a6a8a2").lerp(_paleta[2], 0.3))
+		"pedrusco":
+			_faceta(punto, [Vector2(-28, 22), Vector2(-25, 0), Vector2(-12, -16), Vector2(8, -20),
+				Vector2(25, -6), Vector2(29, 16), Vector2(14, 26), Vector2(-14, 27)], Color("#6d5440"))
+			_faceta(punto, [Vector2(-25, 0), Vector2(-12, -16), Vector2(8, -20), Vector2(6, -2), Vector2(-10, 6)], Color("#9c7c5c"))
+			draw_rect(Rect2(punto + Vector2(18, 20), Vector2(8, 6)), Color("#57412f"))
+			draw_rect(Rect2(punto + Vector2(-30, 24), Vector2(6, 5)), Color("#57412f"))
+		"cristal":
+			draw_circle(punto + Vector2(0, 6), 22, Color("#b8ff6a22"))
+			for k in range(3):
+				var base := punto + Vector2(-12 + k * 12, 18)
+				var alto := 22.0 + float((variante >> k) % 14)
+				_faceta(base, [Vector2(-5, 0), Vector2(-3, -alto), Vector2(0, -alto - 6), Vector2(4, -alto), Vector2(6, 0)],
+					Color("#7fd36a") if k != 1 else Color("#b8f27a"))
+		"toxico":
+			_faceta(punto, [Vector2(-28, 4), Vector2(-17, -14), Vector2(12, -18), Vector2(27, -4),
+				Vector2(24, 14), Vector2(2, 21), Vector2(-21, 16)], Color("#3d5a1e"))
+			_faceta(punto, [Vector2(-18, 3), Vector2(-9, -8), Vector2(10, -10), Vector2(18, 0),
+				Vector2(8, 11), Vector2(-10, 10)], Color("#9ad23f"))
+			draw_rect(Rect2(punto + Vector2(-4, -4), Vector2(6, 3)), Color("#e3ff9a"))
+		"tronco":
+			draw_rect(Rect2(punto + Vector2(-3, -10), Vector2(7, 34)), Color("#4a3c2c"))
+			for rama in [[Vector2(0, -2), Vector2(-15, -16)], [Vector2(2, -6), Vector2(16, -20)], [Vector2(0, -10), Vector2(-4, -27)]]:
+				draw_line(punto + rama[0], punto + rama[1], Color("#4a3c2c"), 3)
 		"farol":
 			draw_rect(Rect2(punto - Vector2(19, 19), Vector2(38, 38)), Color("#f5c88835"))
 			draw_rect(Rect2(punto + Vector2(-5, -4), Vector2(10, 27)), Color("#485a64"))
