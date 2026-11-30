@@ -48,7 +48,11 @@ func _run():
 			var expected_path := "res://sprites/beasts/%s/medium/idle/beast_%s_medium_idle.png" % [tipo, tipo]
 			_check(enemy.sprite.texture.resource_path == expected_path, "Every medium beast uses its own second-phase sprite")
 			_check(enemy.sprite.hframes == 6 and enemy.sprite.get_rect().size == Vector2(32, 32), "Medium sprite sheets have six complete frames")
-			_check(enemy.sprite.scale.is_equal_approx(Vector2.ONE * 1.3 * enemy.ESCALA_SPRITE_ANIMADO) and enemy.colision.scale.is_equal_approx(Vector2.ONE * 1.3), "Medium beasts scale their sprite for readability while keeping the collision scale")
+			var zona: Rect2 = enemy._zona_dibujo(enemy.sprite.texture, enemy.sprite.hframes)
+			var lado: float = maxf(zona.size.x, zona.size.y) * enemy.sprite.scale.x
+			var cuadro := Vector2(enemy.sprite.texture.get_width() / float(enemy.sprite.hframes), enemy.sprite.texture.get_height())
+			_check(is_equal_approx(lado, enemy.TAMANO_VISUAL.mediano) and enemy.colision.scale.is_equal_approx(Vector2.ONE * 1.3), "Medium beasts draw at their readable size while keeping the collision scale")
+			_check((zona.get_center() + enemy.sprite.offset).is_equal_approx(cuadro / 2.0), "The drawn creature is centred on the road, not on its frame")
 			enemy._physics_process(0.25)
 			_check(enemy.sprite.frame == 1, "Medium idle animation advances at four frames per second")
 			enemy._physics_process(1.25)
