@@ -156,6 +156,23 @@ Texto original:
 
 ## 5. UI / HUD
 
+> **Actualización:**
+> - La franja superior desaparece. La previa de la ronda y los avisos de clima
+>   pasan a un bloque «RONDA» de la barra inferior, que durante el combate
+>   muestra «Quedan N bestias». El tablero pasa de 1460 a 1616 px de ancho.
+> - El tablero sí estaba centrado; lo que lo limitaba era la altura.
+> - Las bestias se dibujan un 40 % más grandes (la colisión no cambia).
+> - Los huecos bloqueados ya no se muestran: no hay muro de candados.
+> - Los atajos se marcan con un medallón del elemento en lugar de «E»/«F».
+> - Ajustes: porcentajes con el mismo formato, misma fuente en todas las filas,
+>   teclas, ratón y mando en español, y «HUD de depuración» oculto fuera de
+>   las versiones de desarrollo. El fondo del menú cubre toda la pantalla.
+> - El título cortado del nivel 5 ya no aparece tras quitar la franja.
+> - Pendiente: los atajos F1–F7 / 1–7 (cambiarlos afecta a los controles
+>   guardados y conviene decidirlo) y barras de vida de las bestias más legibles.
+
+Texto original:
+
 Lo que funciona: la tipografía pixel es coherente, la barra superior es
 legible y la vista previa de la ronda con iconos está bien.
 

@@ -21,4 +21,4 @@ func _on_value_changed(new_value: float) -> void:
 	Ajustes.guardar_ajustes()
 
 func _actualizar_label() -> void:
-	label_porcentaje.text = str(round(value * 100)) + "%"
+	label_porcentaje.text = "%d%%" % roundi(value * 100)

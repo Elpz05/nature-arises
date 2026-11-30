@@ -50,7 +50,8 @@ const SPRITES_MEDIANOS := {
 }
 const SPRITE_FLAMMA_GRANDE = preload("res://sprites/beasts/flamma/big/idle/beast_flamma_big_idle.png")
 const DURACION_FOTOGRAMA := 0.25
-const ESCALA_SPRITE_ANIMADO := 2.0
+# Las bestias deben leerse de un vistazo: su elemento decide la defensa.
+const ESCALA_SPRITE_ANIMADO := 2.8
 
 var tiempo_animacion := 0.0
 

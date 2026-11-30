@@ -53,13 +53,61 @@ func etiqueta_accion(accion: String) -> String:
 				partes.append("Shift")
 			if evento.meta_pressed:
 				partes.append("Meta")
-			partes.append(OS.get_keycode_string(evento.physical_keycode if evento.physical_keycode != 0 else evento.keycode))
+			partes.append(nombre_tecla(evento.physical_keycode if evento.physical_keycode != 0 else evento.keycode))
 			return "+".join(partes)
 	for evento in InputMap.action_get_events(accion):
 		if evento is InputEventJoypadButton:
 			return "Pad %d" % (evento.button_index + 1)
-		return evento.as_text()
+		return texto_evento(evento)
 	return "—"
+
+# Nombres en español para la interfaz (Godot los da en inglés).
+const TECLAS_ES := {
+	"Space": "Espacio", "Enter": "Intro", "Kp Enter": "Intro numérico", "Escape": "Esc",
+	"Backspace": "Retroceso", "Delete": "Supr", "Insert": "Insert", "Tab": "Tab",
+	"Shift": "Mayús", "Ctrl": "Ctrl", "Alt": "Alt", "Up": "Arriba", "Down": "Abajo",
+	"Left": "Izquierda", "Right": "Derecha", "Home": "Inicio", "End": "Fin",
+	"PageUp": "Re Pág", "PageDown": "Av Pág", "CapsLock": "Bloq Mayús",
+}
+const RATON_ES := {
+	MOUSE_BUTTON_LEFT: "Clic izquierdo", MOUSE_BUTTON_RIGHT: "Clic derecho",
+	MOUSE_BUTTON_MIDDLE: "Clic central", MOUSE_BUTTON_WHEEL_UP: "Rueda arriba",
+	MOUSE_BUTTON_WHEEL_DOWN: "Rueda abajo",
+}
+const MANDO_ES := {
+	JOY_BUTTON_A: "Mando A", JOY_BUTTON_B: "Mando B", JOY_BUTTON_X: "Mando X", JOY_BUTTON_Y: "Mando Y",
+	JOY_BUTTON_BACK: "Mando Select", JOY_BUTTON_START: "Mando Start",
+	JOY_BUTTON_LEFT_STICK: "Stick izquierdo (pulsar)", JOY_BUTTON_RIGHT_STICK: "Stick derecho (pulsar)",
+	JOY_BUTTON_LEFT_SHOULDER: "Mando LB", JOY_BUTTON_RIGHT_SHOULDER: "Mando RB",
+	JOY_BUTTON_DPAD_UP: "Cruceta arriba", JOY_BUTTON_DPAD_DOWN: "Cruceta abajo",
+	JOY_BUTTON_DPAD_LEFT: "Cruceta izquierda", JOY_BUTTON_DPAD_RIGHT: "Cruceta derecha",
+}
+const EJES_ES := {
+	JOY_AXIS_LEFT_X: ["Stick izquierdo ←", "Stick izquierdo →"], JOY_AXIS_LEFT_Y: ["Stick izquierdo ↑", "Stick izquierdo ↓"],
+	JOY_AXIS_RIGHT_X: ["Stick derecho ←", "Stick derecho →"], JOY_AXIS_RIGHT_Y: ["Stick derecho ↑", "Stick derecho ↓"],
+	JOY_AXIS_TRIGGER_LEFT: ["Gatillo izquierdo", "Gatillo izquierdo"], JOY_AXIS_TRIGGER_RIGHT: ["Gatillo derecho", "Gatillo derecho"],
+}
+
+func nombre_tecla(codigo: Key) -> String:
+	var nombre := OS.get_keycode_string(codigo)
+	return TECLAS_ES.get(nombre, nombre)
+
+func texto_evento(evento: InputEvent) -> String:
+	if evento is InputEventKey:
+		var codigo: Key = evento.physical_keycode if evento.physical_keycode != 0 else evento.keycode
+		var partes: PackedStringArray = []
+		for modificador in [[evento.ctrl_pressed, "Ctrl"], [evento.alt_pressed, "Alt"], [evento.shift_pressed, "Mayús"]]:
+			if modificador[0]:
+				partes.append(modificador[1])
+		partes.append(nombre_tecla(codigo))
+		return "+".join(partes)
+	if evento is InputEventMouseButton:
+		return RATON_ES.get(evento.button_index, "Botón de ratón %d" % evento.button_index)
+	if evento is InputEventJoypadButton:
+		return MANDO_ES.get(evento.button_index, "Mando botón %d" % evento.button_index)
+	if evento is InputEventJoypadMotion and EJES_ES.has(evento.axis):
+		return EJES_ES[evento.axis][0 if evento.axis_value < 0.0 else 1]
+	return evento.as_text()
 
 func guardar_valores_por_defecto() -> void:
 	for accion in acciones_configurables:
@@ -73,7 +121,7 @@ func es_del_tipo(evento: InputEvent, tipo: Tipo) -> bool:
 func texto_actual(accion: String, tipo: Tipo) -> String:
 	for e in InputMap.action_get_events(accion):
 		if es_del_tipo(e, tipo):
-			return e.as_text()
+			return texto_evento(e)
 	return "Sin asignar"
 
 func borrar_eventos_del_tipo(accion: String, tipo: Tipo) -> void:

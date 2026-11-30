@@ -666,9 +666,9 @@ func _marcar_atajos():
 				var flecha := PackedVector2Array([centro - lado - direccion * 6.0, centro + direccion * 6.0, centro + lado - direccion * 6.0])
 				marcas.draw_polyline(flecha, Color(0.12, 0.10, 0.09), 7.0, true)
 				marcas.draw_polyline(flecha, color, 3.0, true)
-			var entrada := marcas.to_local(suelo.to_global(suelo.map_to_local(datos.tramo[0]))) + Vector2(-18, -9)
-			marcas.draw_string_outline(ThemeDB.fallback_font, entrada, tipo.left(1).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 5, Color.BLACK)
-			marcas.draw_string(ThemeDB.fallback_font, entrada, tipo.left(1).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, color)
+			# Medallón con el icono del elemento en la boca del atajo: se lee sin el Códice.
+			var entrada := marcas.to_local(suelo.to_global(suelo.map_to_local(datos.tramo[1])))
+			ICONOS.dibujar(marcas, ICONOS.ELEMENTOS[TIPOS_BESTIA.find(tipo)], entrada, 2.6, true, true)
 	)
 	add_child(marcas)
 
@@ -768,6 +768,8 @@ func _resumen_combate() -> Dictionary:
 	return {"estado": estado, "entrantes": entrantes, "por_aparecer": pendientes, "activos": activos, "restantes": pendientes + activos}
 
 func _actualizar_combate_hud():
+	if inicializado:
+		hud.mostrar_restantes(_bestias_en_camino() + cola_bestias.size() if ronda_activa and not terminado else -1)
 	if inicializado and ronda_activa and hud.panel_ola.visible:
 		hud.actualizar_combate(_resumen_combate())
 

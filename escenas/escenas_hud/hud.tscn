@@ -123,12 +123,6 @@ layout_mode = 2
 theme_override_constants/h_separation = 8
 alignment = 2
 
-[node name="Franja" type="PanelContainer" parent="Muelle" unique_id=863390483]
-custom_minimum_size = Vector2(0, 70)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
-
 [node name="PanelOla" type="PanelContainer" parent="Muelle" unique_id=118614244]
 visible = false
 layout_mode = 2

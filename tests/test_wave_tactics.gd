@@ -52,7 +52,7 @@ func _check_challenge():
 	_check(hud.label_amenazas.text.contains("Aqua ×4: atraviesa Terra") and hud.label_amenazas.text.contains("Terra ×2"), "The briefing identifies the actual major threats")
 	_check(hud.label_preparacion.text.contains("6 bestias") and hud.label_preparacion.text.contains("+2 gotas al superar") and hud.label_preparacion.text.contains("+3 gotas extra") and hud.label_preparacion.text.contains("Aqua mediano ×1"), "The briefing previews the normal reward, extra reward and exact reinforcements")
 	var panel: Rect2 = hud.previa_ronda.get_global_rect()
-	_check(root.get_visible_rect().encloses(panel) and not panel.intersects(hud.barra.get_global_rect()), "The spawn preview fits without covering the hotbar")
+	_check(root.get_visible_rect().encloses(panel) and hud.barra.get_global_rect().encloses(panel), "The spawn preview lives in the hotbar and fits on screen")
 	var fichas: Array = hud._fila_retratos.get_children()
 	_check(fichas.size() == 2 and fichas[0].tooltip_text == "Aqua ×4" and fichas[1].tooltip_text == "Terra ×2", "Portrait badges use the real enemy counts")
 	_check(not level.desafio_elegido, "Each challenge defaults to off")

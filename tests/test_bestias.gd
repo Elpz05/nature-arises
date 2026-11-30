@@ -48,7 +48,7 @@ func _run():
 			var expected_path := "res://sprites/beasts/%s/medium/idle/beast_%s_medium_idle.png" % [tipo, tipo]
 			_check(enemy.sprite.texture.resource_path == expected_path, "Every medium beast uses its own second-phase sprite")
 			_check(enemy.sprite.hframes == 6 and enemy.sprite.get_rect().size == Vector2(32, 32), "Medium sprite sheets have six complete frames")
-			_check(enemy.sprite.scale.is_equal_approx(Vector2.ONE * 2.6) and enemy.colision.scale.is_equal_approx(Vector2.ONE * 1.3), "Medium beasts retain their visual and collision scales")
+			_check(enemy.sprite.scale.is_equal_approx(Vector2.ONE * 1.3 * enemy.ESCALA_SPRITE_ANIMADO) and enemy.colision.scale.is_equal_approx(Vector2.ONE * 1.3), "Medium beasts scale their sprite for readability while keeping the collision scale")
 			enemy._physics_process(0.25)
 			_check(enemy.sprite.frame == 1, "Medium idle animation advances at four frames per second")
 			enemy._physics_process(1.25)
