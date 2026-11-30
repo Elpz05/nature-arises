@@ -1,0 +1,130 @@
+Auditoría técnica de Nature Arises (seguimiento)
+29 de noviembre de 2026
+
+Base revisada: main, commit 49a32e8 más los cambios sin commitear del
+árbol de trabajo (18 archivos). Motor: Godot 4.7.2 (vía MCP de Godot y
+consola headless).
+
+Resumen
+
+Los cinco hallazgos de la auditoría del 28-11 están corregidos en el árbol
+de trabajo, pero todavía no hay commit. Las 29 suites de pruebas pasan sus
+aserciones. Quedan un cierre inestable del motor, un ejecutor de pruebas que
+no arranca en PowerShell 5.1 y algo de limpieza menor.
+
+Método
+
+- Ejecución del juego en modo debug con el MCP de Godot: menú, selección de
+  slot y entrada a nivel, sin errores de script.
+- Las 29 suites test_*.gd se ejecutaron headless, cada una con un APPDATA
+  propio y los criterios de tests/run_tests.ps1 (salida 0, marca PASS, sin
+  SCRIPT ERROR ni FAIL).
+- Análisis estático con --check-only para encontrar referencias res:// rotas,
+  marcas TODO, prints de depuración y assets pesados.
+- Revisión del diff pendiente.
+
+Estado de los hallazgos anteriores
+
+1. Un test con error podía salir con código 0: CORREGIDO por el nuevo
+   tests/run_tests.ps1, que exige la marca PASS y rechaza los errores.
+2. Seis suites usaban interfaces retiradas: CORREGIDO; todas pasan.
+3. El silencio no se conservaba al reabrir el juego: CORREGIDO; ajustes_manager guarda
+   "<bus>_mute" y los sliders lo restauran. Lo cubre test_audio_persistence.
+4. Los retratos mostraban icon.svg: CORREGIDO; obtener_visual() es común
+   a la unidad y al retrato, y el retrato recorta un fotograma de 32x32. Lo
+   cubre test_retratos_bestias.
+5. Aserción antigua en ataques_elementales: CORREGIDO.
+
+Resultados de pruebas
+
+27 de 29 suites dieron PASS con salida 0 en la primera pasada.
+test_p2_presentation y test_retratos_bestias imprimieron PASS pero el
+proceso terminó con un fallo de segmentación (139) al cerrar.
+En tres repeticiones, p2_presentation volvió a fallar 1 vez de 3 y
+retratos_bestias pasó las 3: el fallo es intermitente.
+
+Hallazgos nuevos
+
+N1. P2: Godot se cierra con un fallo de segmentación de forma intermitente al terminar
+    Las aserciones sí pasan, pero el ejecutor exige salida 0 y por tanto
+    marcará la suite como fallida al azar. --check-only también informa de
+    "3 resources still in use at exit" y "6 ObjectDB instances leaked".
+    Causa probable: nodos o recursos vivos al llamar a quit() (por ejemplo
+    instancias de nivel o AudioStreamPlayer de autoloads). El cambio de
+    musica_manager.gd (_exit_tree -> detener) va en esa línea.
+    Acción: ejecutar con --verbose para listar las fugas, liberar las escenas
+    de prueba antes de quit() y esperar un frame. Si persiste, reproducirlo
+    fuera de los tests y reportarlo como bug del motor.
+
+N2. P2: run_tests.ps1 no funciona en esta máquina
+    El README pide PowerShell 7, pero pwsh no está instalado. En Windows
+    PowerShell 5.1 el script falla porque ProcessStartInfo.ArgumentList
+    no existe en .NET Framework.
+    Acción: instalar PowerShell 7 (winget install Microsoft.PowerShell) o
+    construir Arguments como cadena para que funcione en 5.1.
+
+N3. P3: Los cambios corregidos no tienen commit
+    Las correcciones, los tests nuevos (test_audio_persistence,
+    test_retratos_bestias), run_tests.ps1 y README.txt solo existen en local.
+    .mcp.json tampoco está versionado; revisarlo antes de añadirlo (no se
+    detectaron claves en él).
+
+N4. P3: Print de depuración en producción
+    scripts/menu/boton_menu.gd:61 imprime cada clic de menú.
+    Acción: quitarlo o envolverlo en OS.is_debug_build().
+
+N5. P3: Avisos del analizador de GDScript
+    - fade_overlay.gd:10: parámetro delta sin usar.
+    - clima.gd:359 y espiritu.gd:262: división entera (en espiritu es
+      intencionada; usar `int(tira.get_width()) / 32` o `@warning_ignore`).
+    - guia_juego.gd:152: la variable archivo se declara más abajo en el bloque padre.
+    - efectos_combate.gd:69 y :103: la variable local material oculta
+      CanvasItem.material.
+    - nivel_base.gd:451: signf() es float y se convierte a Vector2i con
+      pérdida; usar int(signf(...)).
+
+N6. P3: Deuda de mantenimiento
+    nivel_base.gd tiene 1800 líneas y hud.gd 970. Conviene separar oleadas,
+    economía y cursor en componentes antes de añadir más niveles.
+    En espiritu.gd el diccionario de texturas por talla se construye dos veces;
+    se puede extraer a una función.
+
+N7. P3: Placeholders y assets
+    bala*.tscn y espiritu_aqua/flamma/prueba.tscn siguen usando icon.svg
+    como textura inicial. En las bestias se sustituye en _ready; en las balas
+    se debe confirmar visualmente.
+    No existe export_presets.cfg y además está en .gitignore, así que no se ha
+    probado ninguna exportación.
+    energystorm.mp3 (5.6 MB) y game_over.wav (2.7 MB) se pueden pasar a OGG
+    para reducir el tamaño del paquete.
+
+Sin hallazgos
+
+No hay referencias res:// rotas en .tscn/.tres ni marcas TODO/FIXME, y
+ningún script falla al parsearse.
+
+Límites
+
+La ejecución con ventana solo cubrió el menú y la entrada a un nivel. No se
+revisó a ojo el renderizado ni se escuchó el audio. Tampoco se probaron un
+mando físico ni un ejecutable exportado. La simulación de los ocho niveles de
+la auditoría anterior no se repitió.
+
+Actualización tras las correcciones (mismo día)
+
+N1. MITIGADO, sin corregir la causa. El cierre con 0xC0000005 también ocurre en el commit 49a32e8
+    (6 de 20 con un script mínimo que carga nivel_7 y empaqueta bestias con
+    PackedScene.pack), así que no lo provocan los cambios actuales. Los
+    scripts aislados (bestias, niveles, GradientTexture2D, preloads) no lo
+    reproducen; parece un fallo del motor al liberar recursos al cerrar.
+    run_tests.ps1 repite una vez solo la suite que cae así después de PASS
+    y sin errores, y lo indica en la consola.
+N2. CORREGIDO. run_tests.ps1 funciona en Windows PowerShell 5.1 (Arguments
+    como cadena, taskkill en lugar de Kill($true)). -VerifyFailureDetection
+    sigue rechazando los tres fallos inyectados.
+N4. CORREGIDO. Eliminado el print de boton_menu.gd.
+N5. CORREGIDO. Sin avisos del analizador al arrancar. Las divisiones enteras
+    intencionadas llevan @warning_ignore y no cambian de valor.
+
+Resultado: 29/29 suites PASS con run_tests.ps1 en PowerShell 5.1
+(p2_presentation y retratos_bestias pasaron tras un reintento por caída al cerrar).

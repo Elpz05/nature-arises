@@ -16,3 +16,7 @@ func reproducir(cancion: AudioStream, volumen_db: float = 0.0) -> void:
 
 func detener() -> void:
 	player.stop()
+	player.stream = null
+
+func _exit_tree() -> void:
+	detener()

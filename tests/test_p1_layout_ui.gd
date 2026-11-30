@@ -98,14 +98,16 @@ func _winter(level):
 		_check(level._resolver_avance_terra(follower.get_child(0), start, start + 128.0) < start + 128.0, "Terra interrupts enemy movement at each post")
 		level._quitar_arbol(cell)
 		follower.free()
-	_check(dry == [3, 4, 3] and posts == [1, 1, 1], "Winter is 3/4/3 with a Terra post per third")
+	_check(dry.min() >= 5 and posts == [1, 1, 1], "Winter spreads its plots over every third, with a Terra post per third")
 	level._on_semilla_pulsada(3, false)
-	_check(not level._celda_navegable(Vector2i(4, 8)) and not level._se_puede_plantar(Vector2i(4, 8), 3), "Terra cannot target or plant on unmarked road")
+	var unmarked: Vector2i = level.puntos_ruta[0] + Vector2i(0, 2)
+	_check(level._es_camino(unmarked) and not level.puestos_terra.has(unmarked), "The fixture is unmarked road")
+	_check(not level._celda_navegable(unmarked) and not level._se_puede_plantar(unmarked, 3), "Terra cannot target or plant on unmarked road")
 	level._deseleccionar()
 
 func _warning_captures():
 	var volcano = _level(4)
-	volcano._plantar(Vector2i(5, 5), 0)
+	volcano._plantar(volcano.celdas_geiser[0] + Vector2i.DOWN, 0)
 	volcano._iniciar_ronda()
 	volcano.gestor_clima._anunciar("geiser")
 	volcano.gestor_clima._anunciar("erupcion")
@@ -116,10 +118,10 @@ func _warning_captures():
 	await _capture("volcano_warning")
 	volcano.free()
 	var winter = _level(5)
-	winter._plantar(Vector2i(3, 4), 0)
-	winter._plantar(Vector2i(11, 5), 5)
-	winter._plantar(Vector2i(23, 9), 1)
-	winter._plantar(Vector2i(24, 9), 3)
+	winter._plantar(winter.parcelas_secano[0], 0)
+	winter._plantar(winter.parcelas_secano[1], 5)
+	winter._plantar(winter.parcelas_secano[2], 1)
+	winter._plantar(winter.puestos_terra[1], 3)
 	winter._iniciar_ronda()
 	winter.gestor_clima.calor_activo = true
 	winter.gestor_clima.actualizar_proteccion()
@@ -205,7 +207,7 @@ func _run():
 				await _settle()
 				_assert_layout(level, preset, label + " controller challenge with details")
 				if index == 5:
-					var cell_inspect := Vector2i(15, 8)
+					var cell_inspect := Vector2i(14, 7)
 					level._plantar(cell_inspect, 6)
 					level.celda_torre_seleccionada = cell_inspect
 					level._actualizar_inspeccion()

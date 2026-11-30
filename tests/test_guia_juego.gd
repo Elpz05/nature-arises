@@ -91,9 +91,9 @@ func _run():
 	_comprobar(_texto(guia.detalle).contains("Plantar 6 · Mejora a nivel 2: 4 · Mejora a nivel 3: 6"), "La ficha Aqua usa los costes actuales")
 	guia._botones_pestana["poderes"].pressed.emit()
 	guia.indice.get_child(5).pressed.emit()
-	_comprobar(_texto(guia.detalle).contains("1 carga cada 6 s"), "Glacies muestra su recarga")
+	_comprobar(_texto(guia.detalle).contains("1 carga cada 24 s"), "Glacies muestra su recarga")
 	guia.indice.get_child(6).pressed.emit()
-	_comprobar(_texto(guia.detalle).contains("1 carga cada 10 s"), "Venenum muestra su recarga")
+	_comprobar(_texto(guia.detalle).contains("1 carga cada 30 s"), "Venenum muestra su recarga")
 	guia._botones_pestana["jugar"].pressed.emit()
 	for i in [1, 3, 4, 5]:
 		guia.indice.get_child(i).pressed.emit()

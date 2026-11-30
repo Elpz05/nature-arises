@@ -15,52 +15,41 @@ var fast_recharge := false
 var baseline := false
 var speed := 1.0
 var report_tag := ""
-var winter_basin := false
-var finale_split := false
 var sin_presentacion := false
 
 func _initialize():
 	call_deferred("_run")
 
-func _plan(index: int) -> Array:
-	match index:
-		0:
-			return [[Vector2i(0, 4), 0], [Vector2i(2, 4), 0], [Vector2i(4, 4), 0],
-				[Vector2i(6, 4), 0], [Vector2i(4, 7), 0], [Vector2i(6, 8), 0]]
-		1:
-			return [[Vector2i(1, 3), 0], [Vector2i(4, 3), 0], [Vector2i(6, 3), 0],
-				[Vector2i(9, 3), 1], [Vector2i(10, 5), 2], [Vector2i(16, 6), 0], [Vector2i(24, 6), 1]]
-		2:
-			return [[Vector2i(4, 8), 3], [Vector2i(3, 7), 1], [Vector2i(3, 4), 0],
-				[Vector2i(5, 6), 0], [Vector2i(3, 10), 1], [Vector2i(7, 10), 0], [Vector2i(6, 12), 1]]
-		3:
-			return [[Vector2i(1, 3), 4], [Vector2i(4, 3), 0], [Vector2i(7, 3), 4],
-				[Vector2i(10, 3), 0], [Vector2i(25, 9), 4], [Vector2i(13, 5), 0],
-				[Vector2i(26, 9), 3], [Vector2i(18, 5), 4]]
-		4:
-			return [[Vector2i(1, 3), 4], [Vector2i(4, 3), 1], [Vector2i(7, 5), 1],
-				[Vector2i(9, 3), 4], [Vector2i(12, 5), 4], [Vector2i(11, 7), 3], [Vector2i(5, 5), 0]]
-		5:
-			if winter_basin:
-				return [[Vector2i(13, 11), 1], [Vector2i(15, 14), 4], [Vector2i(11, 5), 5],
-					[Vector2i(12, 9), 3], [Vector2i(15, 8), 0], [Vector2i(24, 9), 3],
-					[Vector2i(23, 9), 1], [Vector2i(25, 5), 5]]
-			return [[Vector2i(4, 9), 3], [Vector2i(5, 7), 1], [Vector2i(3, 4), 5],
-				[Vector2i(7, 13), 0], [Vector2i(13, 11), 1], [Vector2i(15, 8), 5], [Vector2i(23, 9), 4]]
-		6:
-			return [[Vector2i(3, 3), 3], [Vector2i(5, 3), 3], [Vector2i(4, 3), 3],
-				[Vector2i(3, 4), 1], [Vector2i(5, 4), 4], [Vector2i(3, 7), 0],
-				[Vector2i(5, 9), 4], [Vector2i(7, 12), 5]]
-		_:
-			if finale_split:
-				return [[Vector2i(19, 9), 2], [Vector2i(26, 11), 3], [Vector2i(25, 11), 1],
-					[Vector2i(25, 9), 4], [Vector2i(23, 11), 0], [Vector2i(15, 6), 5],
-					[Vector2i(16, 5), 6], [Vector2i(18, 9), 3], [Vector2i(14, 5), 4],
-					[Vector2i(13, 5), 1], [Vector2i(8, 5), 2]]
-			return [[Vector2i(8, 5), 2], [Vector2i(18, 9), 3], [Vector2i(15, 6), 5],
-				[Vector2i(14, 5), 4], [Vector2i(13, 5), 1], [Vector2i(8, 6), 0],
-				[Vector2i(16, 5), 6], [Vector2i(26, 11), 3], [Vector2i(25, 11), 1],
-				[Vector2i(25, 9), 4], [Vector2i(23, 11), 0], [Vector2i(19, 9), 2]]
+# Tree mix per level (0 Natura, 1 Flamma, 2 Aqua, 3 Terra, 4 Electricitas,
+# 5 Glacies, 6 Venenum), in purchase order. Cells come from the level's map.
+const MEZCLAS := [
+	[0, 0, 0, 0, 0, 0],
+	[0, 0, 0, 1, 2, 0, 1],
+	[3, 1, 0, 0, 1, 0, 1],
+	[4, 0, 4, 0, 4, 0, 3, 4],
+	[4, 1, 1, 4, 4, 3, 0],
+	[3, 1, 5, 0, 1, 5, 4],
+	[3, 3, 3, 1, 4, 0, 4, 5],
+	[2, 3, 5, 4, 1, 0, 6, 3, 1, 4, 0, 2],
+]
+
+# Aqua goes on water, Terra on its posts (or the path), everything else on the
+# dry plots that cover the most path cells.
+func _plan(level, index: int) -> Array:
+	var camino: Array = level._celdas_de(level.puntos_ruta)
+	var cobertura := func(celda: Vector2i) -> int:
+		return camino.filter(func(c: Vector2i): return Vector2(c - celda).length() <= 2.5).size()
+	var secas: Array = level.parcelas_secano.duplicate()
+	secas.sort_custom(func(a, b): return cobertura.call(a) > cobertura.call(b))
+	var pozas: Array = level.celdas_inundadas.duplicate()
+	var puestos: Array = level.puestos_terra.duplicate()
+	var plan: Array = []
+	for tipo in MEZCLAS[index]:
+		var origen: Array = pozas if tipo == 2 else (puestos if tipo == 3 else secas)
+		if origen.is_empty():
+			continue
+		plan.append([origen.pop_front(), tipo])
+	return plan
 
 func _buy(level, plan: Array, metrics: Dictionary):
 	for entry in plan:
@@ -138,8 +127,6 @@ func _run():
 		if argument == "--towers-only": towers_only = true
 		if argument == "--fast-recharge": fast_recharge = true
 		if argument == "--baseline": baseline = true
-		if argument == "--winter-build=basin": winter_basin = true
-		if argument == "--finale-build=split": finale_split = true
 		if argument == "--no-presentation": sin_presentacion = true
 		if argument.begins_with("--report-tag="): report_tag = argument.trim_prefix("--report-tag=").validate_filename()
 		if argument.begins_with("--speed="):
@@ -191,7 +178,7 @@ func _run():
 		)
 		var elapsed := 0.0
 		var decision := 0.0
-		var plan: Array = [] if without_defense or spells_only else _plan(index)
+		var plan: Array = [] if without_defense or spells_only else _plan(level, index)
 		var valid_plan := true
 		for entry in plan:
 			if not level._se_puede_plantar(entry[0], entry[1]) or not level.hud.SEMILLAS_ACTIVAS.has(entry[1]):
@@ -244,7 +231,7 @@ func _run():
 		var solo_control := spells_only or towers_only
 		var expected_result: bool = level.terminado and (not metrics.won if without_defense else (solo_control or metrics.won))
 		if index == 7 and not solo_control and not without_defense:
-			var required_attack_types := 3 if finale_split else 5
+			var required_attack_types := 5
 			expected_result = expected_result and metrics.roster.has("Aqua") and metrics.roster.has("Terra")
 			expected_result = expected_result and metrics.shots.size() >= required_attack_types
 		if not expected_result: failures += 1
@@ -271,10 +258,6 @@ func _run():
 		suffix += "_challenge"
 	if baseline:
 		suffix += "_baseline"
-	if winter_basin:
-		suffix += "_basin"
-	if finale_split:
-		suffix += "_split"
 	if sin_presentacion:
 		suffix += "_without_presentation"
 	suffix += "_%d-%d_%dx" % [first, last, int(speed)]

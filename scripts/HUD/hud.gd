@@ -28,15 +28,17 @@ const SEMILLAS := [
 	{"nombre": "Venenum", "costo": 10, "costos": [10, 12, 14], "rol": "100 de daño, 0.3 disparos/s. Veneno: 1 / 2 / 3 HP/s y lentitud 25 / 27 / 30% por 6 s. Alcance: 4 / 5 / 6 casillas."},
 ]
 
-const RECARGA_BASE := 3.0
+# Los poderes son un recurso táctico, no un clic continuo: una carga cada
+# 18 s (Glacies 24 s, Venenum 30 s).
+const RECARGA_BASE := 18.0
 const ATAQUES := [
 	{"nombre": "Natura", "dano": 10, "radio": 2.5, "capacidad": 2, "rol": "Inmoviliza 0.5 s. Sin efecto contra Flamma y Venenum."},
 	{"nombre": "Flamma", "dano": 20, "radio": 2.5, "capacidad": 3, "rol": "Quemadura: 10 HP/s por 3 s. Daño x2 a Glacies. Sin efecto contra Flamma y Aqua."},
 	{"nombre": "Aqua", "dano": 30, "radio": 3.0, "capacidad": 2, "rol": "Confusión por 6 s: ignora atajos. 50% de natación visual de 0.5 s. Daño x2 a Flamma. Sin efecto contra Aqua."},
 	{"nombre": "Terra", "dano": 50, "radio": 2.0, "capacidad": 2, "rol": "Mareo por 3 s: se detiene 0.5 s cada segundo. Sin efecto contra Terra."},
 	{"nombre": "Electricitas", "dano": 40, "radio": 2.5, "capacidad": 2, "rol": "Invierte la marcha 0.5 s. Sin efecto contra Electricitas."},
-	{"nombre": "Glacies", "dano": 10, "radio": 4.0, "capacidad": 3, "recarga": 6.0, "rol": "Congela 2 s. Daño x2 a Flamma y Aqua. Sin efecto contra Glacies."},
-	{"nombre": "Venenum", "dano": 100, "radio": 2.5, "capacidad": 2, "recarga": 10.0, "rol": "Vulnerabilidad: +1 por proyectil durante 6 s. Ralentiza 25% a 3 bestias al azar. Elimina Natura pequeño. Sin efecto contra Venenum."},
+	{"nombre": "Glacies", "dano": 10, "radio": 4.0, "capacidad": 3, "recarga": 24.0, "rol": "Congela 2 s. Daño x2 a Flamma y Aqua. Sin efecto contra Glacies."},
+	{"nombre": "Venenum", "dano": 100, "radio": 2.5, "capacidad": 2, "recarga": 30.0, "rol": "Vulnerabilidad: +1 por proyectil durante 6 s. Ralentiza 25% a 3 bestias al azar. Elimina Natura pequeño. Sin efecto contra Venenum."},
 ]
 
 @onready var barra: PanelContainer = $Barra
@@ -127,6 +129,11 @@ var panel_aviso: PanelContainer
 var aviso_colocacion: Label
 var reloj_aviso: Timer
 var previa_ronda: PanelContainer
+# Bloque de la barra inferior con la previa de la ronda y los avisos de clima.
+# Sustituye a la antigua franja superior, que restaba 70 px al tablero.
+var bloque_ronda: VBoxContainer
+var _contenido_ronda: VBoxContainer
+var label_bestias_ronda: Label
 var _fila_retratos: HBoxContainer
 var _escala_ui := 1.0
 var _iconos_accion := {}
@@ -394,20 +401,45 @@ func _panel_del_tablero(borde: Color) -> PanelContainer:
 	add_child(panel)
 	return panel
 
+func _crear_bloque_ronda():
+	bloque_ronda = VBoxContainer.new()
+	bloque_ronda.name = "Ronda"
+	bloque_ronda.add_theme_constant_override("separation", 3)
+	bloque_ronda.custom_minimum_size.x = 430
+	bloque_ronda.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var cabecera := HBoxContainer.new()
+	# Misma altura que la cabecera de PLANTAR, que crece con sus botones.
+	var cabecera_plantar: Control = $Barra/Fila/Plantar/Cabecera
+	cabecera_plantar.resized.connect(func(): cabecera.custom_minimum_size.y = cabecera_plantar.size.y)
+	var titulo_base: Label = $Barra/Fila/Plantar/Cabecera/Titulo
+	var titulo := titulo_base.duplicate() as Label
+	titulo.text = "RONDA"
+	titulo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	cabecera.add_child(titulo)
+	bloque_ronda.add_child(cabecera)
+	_contenido_ronda = VBoxContainer.new()
+	_contenido_ronda.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_contenido_ronda.alignment = BoxContainer.ALIGNMENT_CENTER
+	bloque_ronda.add_child(_contenido_ronda)
+	label_bestias_ronda = Label.new()
+	label_bestias_ronda.name = "Restantes"
+	label_bestias_ronda.add_theme_font_size_override("font_size", 28)
+	label_bestias_ronda.add_theme_color_override("font_color", Color("#fff1ae"))
+	label_bestias_ronda.hide()
+	_contenido_ronda.add_child(label_bestias_ronda)
+	$Barra/Fila.add_child(bloque_ronda)
+	$Barra/Fila.move_child(bloque_ronda, 0)
+	for bloque: Control in $Barra/Fila.get_children():
+		bloque.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+
 func _crear_paneles_del_tablero():
+	_crear_bloque_ronda()
 	previa_ronda = _panel_del_tablero(Color("#8aa777"))
 	previa_ronda.name = "PreviaRonda"
 	_integrar_en_franja(previa_ronda)
 	var previa := HBoxContainer.new()
-	previa.alignment = BoxContainer.ALIGNMENT_CENTER
 	previa.add_theme_constant_override("separation", 24)
 	previa_ronda.add_child(previa)
-	var titulo := Label.new()
-	titulo.text = "PRÓXIMA RONDA"
-	titulo.theme_type_variation = &"TituloPixel"
-	titulo.add_theme_font_size_override("font_size", 28)
-	titulo.add_theme_color_override("font_color", Color("#d7f5ad"))
-	previa.add_child(titulo)
 	_fila_retratos = HBoxContainer.new()
 	_fila_retratos.add_theme_constant_override("separation", 9)
 	previa.add_child(_fila_retratos)
@@ -462,7 +494,7 @@ func _crear_paneles_del_tablero():
 	add_child(reloj_aviso)
 
 func _integrar_en_franja(panel: PanelContainer):
-	panel.reparent($Muelle/Franja, false)
+	panel.reparent(_contenido_ronda, false)
 	panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -676,12 +708,21 @@ func _mostrar_bloqueo(boton: Button, desbloqueado: bool, nombre: String):
 	boton.get_node("Atajo").visible = desbloqueado
 	if boton.has_node("Gota"):
 		boton.get_node("Gota").visible = desbloqueado
+	# Lo bloqueado no se muestra: un muro de candados solo añade ruido.
+	boton.visible = desbloqueado
 	boton.accessibility_name = nombre if desbloqueado else "Bloqueado"
 	if not desbloqueado:
 		boton.tooltip_text = "Bloqueado · Avanza en la campaña para desbloquear"
 	elif aqua_sin_poza and boton == botones_semilla[2]:
 		boton.get_node("Gota").hide()
 		boton.tooltip_text = "Aqua · Requiere una poza"
+
+# Durante la ronda, el bloque RONDA dice cuántas bestias faltan (-1 lo oculta).
+func mostrar_restantes(cantidad: int):
+	var texto := "" if cantidad < 0 else ("Queda 1 bestia" if cantidad == 1 else "Quedan %d bestias" % cantidad)
+	if label_bestias_ronda.text != texto:
+		label_bestias_ronda.text = texto
+	label_bestias_ronda.visible = cantidad >= 0
 
 func actualizar_ronda(actual: int, total: int):
 	label_ronda.text = "%d/%d" % [actual, total]

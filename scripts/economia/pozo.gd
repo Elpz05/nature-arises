@@ -40,11 +40,9 @@ func recoger() -> bool:
 	return true
 
 func _draw():
-	draw_circle(Vector2.ZERO, RADIO, Color(0.18, 0.19, 0.17))
-	draw_circle(Vector2.ZERO, 26.0, Color("#b5ebff") if reserva > 0 else Color("#819da7"))
-	draw_circle(Vector2.ZERO, 22.0, Color("#173b51"))
-	ICONOS.dibujar(self, "gota", Vector2(0, -8), 1.25, false, reserva > 0)
+	preload("res://scripts/nivel/marcas_mundo.gd").pozo(self, reserva > 0)
 	var texto := "%d/%d" % [reserva, CAPACIDAD]
 	var fuente := ThemeDB.fallback_font
-	var ancho := fuente.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-	draw_string(fuente, Vector2(-ancho / 2.0, 16), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
+	var ancho := fuente.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+	draw_string_outline(fuente, Vector2(-ancho / 2.0, 6), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 5, Color.BLACK)
+	draw_string(fuente, Vector2(-ancho / 2.0, 6), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)

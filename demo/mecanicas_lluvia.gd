@@ -53,12 +53,19 @@ func _abrir_laboratorio(indice: int):
 # Laboratorio F6: habilita las siete plantas sin tocar partidas guardadas.
 func _configurar_nivel():
 	var agua_laboratorio := celdas_inundadas.duplicate()
+	var geiseres_laboratorio := celdas_geiser.duplicate()
 	super._configurar_nivel()
+	# Los laboratorios conservan su trazado propio, independiente de los mapas de campaña.
+	var catalogo = preload("res://scripts/nivel/campana.gd")
+	puntos_ruta = catalogo.RUTA_LABORATORIO.duplicate()
+	celda_arbol_madre = catalogo.MADRE_LABORATORIO
+	celda_pozo = catalogo.POZO_LABORATORIO
+	rutas_adicionales = [catalogo.ATAJO_FLAMMA]
+	celdas_geiser.assign(geiseres_laboratorio)
 	limitar_plantado = false
 	desafios_ronda.clear()
 	celdas_inundadas.assign(agua_laboratorio)
 	if clima == "radiacion":
-		var catalogo = preload("res://scripts/nivel/campana.gd")
 		rutas_adicionales.append(catalogo.ATAJO_ELECTRICITAS)
 		celdas_inundadas.assign(catalogo.POZAS_RADIACION)
 	for i in rondas.size():

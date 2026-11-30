@@ -1,6 +1,7 @@
 extends Control
 
 const ESCALA_UI = preload("res://scripts/HUD/escala_interfaz.gd")
+const ESTRELLAS = preload("res://scripts/HUD/estrellas.gd")
 
 @onready var slot1: Button = %Slot1
 @onready var slot2: Button = %Slot2
@@ -18,6 +19,8 @@ const ESCALA_UI = preload("res://scripts/HUD/escala_interfaz.gd")
 var slots: Array[Button]
 var slot_seleccionado: Button = null
 var dialogo: ConfirmationDialog
+# Fila para rejugar cualquier nivel ya alcanzado de la partida seleccionada.
+var fila_niveles: HBoxContainer
 
 func _ready() -> void:
 	slots = [slot1, slot2, slot3]
@@ -39,6 +42,19 @@ func _ready() -> void:
 	for control in [dialogo.get_label(), dialogo.get_ok_button(), dialogo.get_cancel_button()]:
 		ESCALA_UI.aplicar(control, Ajustes.escala_ui())
 
+	fila_niveles = HBoxContainer.new()
+	fila_niveles.name = "Niveles"
+	fila_niveles.alignment = BoxContainer.ALIGNMENT_CENTER
+	fila_niveles.add_theme_constant_override("separation", 22)
+	fila_niveles.theme = preload("res://fuentes/interfaz.tres")
+	fila_niveles.anchor_left = 0.0
+	fila_niveles.anchor_right = 1.0
+	fila_niveles.anchor_top = 1.0
+	fila_niveles.anchor_bottom = 1.0
+	fila_niveles.offset_top = -238.0
+	fila_niveles.offset_bottom = -132.0
+	fila_niveles.hide()
+	add_child(fila_niveles)
 	_refrescar()
 	$Acciones.move_child(boton_eliminar, 1)
 	add_child(ESCALA_UI.new())
@@ -54,7 +70,8 @@ func _refrescar() -> void:
 		if Guardado.existe(i):
 			var d: Dictionary = Guardado.leer(i)
 			var actual: int = d.get("nivel_actual", 0)
-			slots[i].text = "Campaña\nCompletada" if Guardado.campana_completada(d) else "Nivel Actual\n%d/%d" % [mini(actual + 1, Guardado.NIVELES.size()), Guardado.NIVELES.size()]
+			var progreso := "Campaña\nCompletada" if Guardado.campana_completada(d) else "Nivel Actual\n%d/%d" % [mini(actual + 1, Guardado.NIVELES.size()), Guardado.NIVELES.size()]
+			slots[i].text = progreso + "\nEstrellas %d/%d" % [Guardado.total_estrellas(d), Guardado.NIVELES.size() * ESTRELLAS.TOTAL]
 		else:
 			slots[i].text = "Nueva\nPartida"
 
@@ -67,6 +84,42 @@ func _on_slot_toggled(presionado: bool, slot: Button) -> void:
 		boton_seleccionar.grab_focus()
 	elif slot_seleccionado == slot:
 		slot_seleccionado = null
+	_mostrar_niveles()
+
+func _mostrar_niveles() -> void:
+	for hijo in fila_niveles.get_children():
+		fila_niveles.remove_child(hijo)
+		hijo.queue_free()
+	var i := slots.find(slot_seleccionado)
+	if i < 0 or not Guardado.existe(i):
+		fila_niveles.hide()
+		return
+	var d: Dictionary = Guardado.validar_datos(Guardado.leer(i))
+	var alcanzado: int = mini(d.nivel_actual, Guardado.NIVELES.size() - 1)
+	if alcanzado <= 0:
+		fila_niveles.hide()
+		return
+	var titulo := Label.new()
+	titulo.text = "Rejugar:"
+	titulo.add_theme_font_size_override("font_size", 30)
+	titulo.add_theme_color_override("font_color", Color.WHITE)
+	titulo.add_theme_color_override("font_outline_color", Color.BLACK)
+	titulo.add_theme_constant_override("outline_size", 8)
+	fila_niveles.add_child(titulo)
+	for n in alcanzado + 1:
+		var celda := VBoxContainer.new()
+		celda.add_theme_constant_override("separation", 4)
+		var boton := Button.new()
+		boton.name = "Nivel%d" % (n + 1)
+		boton.text = str(n + 1)
+		boton.custom_minimum_size = Vector2(100, 56)
+		boton.tooltip_text = "Jugar el nivel %d" % (n + 1)
+		boton.pressed.connect(func(): Guardado.entrar(i, n))
+		celda.add_child(boton)
+		celda.add_child(ESTRELLAS.new(d.estrellas[n], 28.0))
+		fila_niveles.add_child(celda)
+	ESCALA_UI.aplicar(fila_niveles, Ajustes.escala_ui())
+	fila_niveles.show()
 
 func _on_seleccionar_pressed() -> void:
 	if slot_seleccionado == null:
@@ -85,6 +138,7 @@ func _borrar_confirmado() -> void:
 	Guardado.borrar(i)
 	slot_seleccionado.button_pressed = false
 	slot_seleccionado = null
+	_mostrar_niveles()
 	_refrescar()
 
 func _on_volver_pressed() -> void:

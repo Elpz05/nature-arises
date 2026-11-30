@@ -13,6 +13,8 @@ const ESCALA_UI = preload("res://scripts/HUD/escala_interfaz.gd")
 
 var numero_nivel := 0
 var guardado_correcto := true
+var estrellas := 0                   # las asigna el nivel según la vida del Árbol Madre
+const ESTRELLAS = preload("res://scripts/HUD/estrellas.gd")
 var desbloqueos: Array = []          # nombres de plantas, los asigna el nivel
 var desbloqueos_ataques: Array = [] 
 var contenedor: VBoxContainer
@@ -82,10 +84,18 @@ func _mostrar_victoria() -> void:
 		return
 	_limpiar()
 	_titulo("¡Nivel %d superado!" % (numero_nivel + 1))
+	_mostrar_estrellas()
 	_mostrar_estado_guardado(_mostrar_victoria)
 	var siguiente := _boton("Siguiente nivel", _siguiente)
 	siguiente.grab_focus()
 	_boton("Salir", _salir)
+
+func _mostrar_estrellas() -> void:
+	if estrellas <= 0:
+		return
+	contenedor.add_child(ESTRELLAS.new(estrellas, 46.0))
+	if estrellas < ESTRELLAS.TOTAL:
+		_titulo("Protege mejor al Árbol Madre para ganar más estrellas.", 20)
 
 func _siguiente() -> void:
 	if campana_finalizada or Guardado.es_ultimo_nivel(numero_nivel):
@@ -135,6 +145,7 @@ func _mostrar_final_campana():
 	campana_finalizada = true
 	_limpiar()
 	_titulo("¡Campaña completada!", 36)
+	_mostrar_estrellas()
 	_titulo("Has protegido el bosque.\n¡Gracias por jugar!", 24)
 	_mostrar_estado_guardado(_mostrar_final_campana)
 	_boton("Volver a partidas", _salir).grab_focus()

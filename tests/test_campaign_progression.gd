@@ -151,7 +151,7 @@ func _run():
 				_check(terra == terra_esperada, "Terra obeys the winter posts and the other stages' original rules")
 				if dry or wet:
 					legal += 1
-		_check(level.limitar_plantado and legal >= 10 and legal <= 17, "Every campaign stage must have a small, finite number of build sites")
+		_check(level.limitar_plantado and legal >= 18 and legal <= 30, "Every campaign stage offers a real choice of build sites, still finite")
 		for id in 7:
 			if not plants[index].has(id):
 				level._on_semilla_pulsada(id, false)
@@ -160,11 +160,15 @@ func _run():
 				level._on_ataque_pulsado(id, false)
 				_check(level.seleccion_tipo == "", "Future spells cannot be selected early")
 		if index == 1:
-			_check(level._se_puede_plantar(Vector2i(7, 4), 2), "Rain stage makes its newly available Aqua plant usable")
+			_check(level._se_puede_plantar(level.celdas_inundadas[0], 2), "Rain stage makes its newly available Aqua plant usable")
 		if index == 4:
 			_check(level.celdas_geiser.size() == 2, "Volcano stage includes authored geysers")
 		if index == 6:
-			_check(level.rutas_adicionales.is_empty() and level.puntos_ruta[1].y - level.puntos_ruta[0].y == 12, "Collapse stage uses the intended vertical route")
+			var columnas := 0
+			for i in level.puntos_ruta.size() - 1:
+				if level.puntos_ruta[i].x == level.puntos_ruta[i + 1].x and absi(level.puntos_ruta[i + 1].y - level.puntos_ruta[i].y) >= 7:
+					columnas += 1
+			_check(level.rutas_adicionales.is_empty() and columnas >= 3, "Collapse stage has deep columns for the rockfall")
 		# All recipes can instantiate their actual enemy scenes.
 		for number in range(1, level.rondas.size() + 1):
 			for key in level._contar_bestias(level._plan_de_ronda(number, true)):

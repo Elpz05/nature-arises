@@ -17,8 +17,11 @@ func _run():
 	var level = load("res://escenas/escenas_niveles/nivel_0.tscn").instantiate()
 	root.add_child(level)
 	level.set_process(false)
-	level._plantar(Vector2i(0, 4), 0)
-	var tower = level.arboles_plantados[Vector2i(0, 4)]
+	# Physics fixture beside the first path cells, independent of the map's plots.
+	level.limitar_plantado = false
+	var cell: Vector2i = level.puntos_ruta[0] + Vector2i(2, -1)
+	level._plantar(cell, 0)
+	var tower = level.arboles_plantados[cell]
 	tower.temporizador.stop()
 	_check(tower.temporizador.process_callback == Timer.TIMER_PROCESS_PHYSICS, "Firing timer must use physics updates")
 	for progress in [96.0, 104.0, 112.0, 120.0, 128.0]:

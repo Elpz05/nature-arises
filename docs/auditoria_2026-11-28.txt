@@ -1,0 +1,214 @@
+Auditoría técnica de Nature Arises
+28 de noviembre de 2026
+
+Base revisada: main, commit 49a32e8. Motor: Godot 4.7.2.
+
+El juego completa sus ocho niveles en la simulación ejecutada. Los problemas
+confirmados afectan a la persistencia del silencio, los retratos de bestias y
+la fiabilidad de varias pruebas. No se detectó un bloqueo de progresión en
+esta ejecución. Esto no certifica una versión lista para distribuir.
+
+Alcance y método
+
+- Revisión de configuración, carga de recursos, menú, ajustes, controles,
+  guardado, progresión, economía, combate, bestias, árboles, proyectiles,
+  hechizos, clima, rutas, pausa, resultados, guía y HUD.
+- Carga de 127 recursos .gd, .tscn y .tres de scripts, autoloads, escenas,
+  demos, fuentes y addons: ninguno devolvió null. Esto comprueba carga,
+  no el funcionamiento de cada posible ruta de ejecución.
+- Ejecución de las 27 suites test_*.gd. Las incidencias se repitieron con
+  perfiles independientes para distinguir fallos de contaminación del Códice.
+- Simulación de los ocho niveles con compras legales, defensa mixta,
+  velocidad x8 y semilla base 20261128; sin desafíos opcionales.
+- Reproducciones específicas del volumen silenciado y los retratos medianos.
+- Datos de usuario aislados bajo .godot: no se usaron partidas personales.
+
+Los resultados de ejecución son headless. No se certificaron renderizado
+real, mezcla audible, rendimiento de GPU, mando físico ni un ejecutable
+exportado. Las comprobaciones de interfaz verifican lógica y geometría,
+pero no sustituyen una revisión visual en resoluciones de destino.
+
+Hallazgos confirmados
+
+1. P1: un error de script puede terminar una prueba con código de salida 0
+
+Ejemplo reproducido: test_combat_feedback accede a hud.panel_combate,
+inexistente, y termina sin imprimir PASS; con --quit-after el proceso acaba
+con salida 0. También ocurre en Electricitas, Glacies, Venenum y tower_roles.
+Una automatización que solo revise LASTEXITCODE puede aceptar pruebas que
+no llegaron a comprobar la mayor parte de su contenido.
+
+Referencias: tests/test_combat_feedback.gd:25; tests/test_electricitas.gd:61;
+tests/test_glacies.gd:58; tests/test_venenum.gd:60;
+tests/test_tower_roles.gd:47.
+
+Acción: un ejecutor debe exigir la marca final de éxito de cada suite y
+rechazar SCRIPT ERROR, errores de carga o parseo y ejecuciones por tiempo
+sin resultado. Registrar por separado los avisos conocidos del entorno.
+
+2. P2: seis suites usan interfaces o nodos retirados
+
+Suites interrumpidas: combat_feedback, electricitas, glacies, sprint_finale,
+tower_roles y venenum. Usan panel_combate, tooltip, _actualizar_tooltip o
+Arbol/Placeholder. El HUD actual usa otros controles y las escenas ya tienen
+sprites. Por tanto, estas interrupciones no prueban que las habilidades
+correspondientes fallen durante una partida: prueban que falta cobertura
+ejecutable de regresión.
+
+sprint_finale también espera daños de radiación sin presentar y agotar el
+aviso, y valores antiguos de contacto. Debe adaptarse al ciclo actual del
+clima y contrastar las cifras con las estadísticas actuales.
+
+Acción: migrar las seis suites a las interfaces actuales y ejecutar todas
+sus aserciones antes de dar por validadas esas mecánicas.
+
+3. P2: el volumen cero no persiste al volver a abrir el juego
+
+Los sliders Master, Music y SFX silencian el bus al llegar a cero, conservando
+su volumen previo. guardar_ajustes solo guarda los decibelios; cargar_ajustes
+no restaura el estado mute. El siguiente proceso comienza sin ese silencio.
+
+Reproducción: Music al 40%, después al 0%, guardar, restaurar el estado
+inicial de un proceso y cargar ajustes. Resultado: muted=false y volumen
+lineal 0.40. El jugador había elegido silencio.
+
+Referencias: scripts/sonidos/slider_musica.gd:13;
+scripts/sonidos/slider_volumen_general.gd:13; scripts/menu/slider_sfx.gd:13;
+autoloads/ajustes_manager.gd:38 y :61.
+
+Acción: persistir y restaurar mute, o representar cero con un volumen
+persistente de silencio; mantener consistentes slider, etiqueta y audio.
+
+4. P2: los retratos de bestias muestran el icono de Godot
+
+RETRATOS.bestia instancia la escena fuera del árbol y lee su textura
+exportada o Sprite2D.texture. La selección de los sprites reales sucede
+en _ready, que no se ejecuta durante esa consulta. Las escenas conservan
+icon.svg como textura inicial. Se reprodujo con las siete bestias medianas:
+los siete retratos devolvieron res://icon.svg.
+
+El tablero sí usa los sprites nuevos; el problema está en la vista previa
+de la ronda, lo que dificulta reconocer visualmente las amenazas entrantes.
+
+Referencias: scripts/HUD/retratos_unidad.gd:3;
+scripts/nivel/nivel_base.gd:858;
+scripts/entidades/bestias/espiritu.gd:254;
+escenas/escenas_espiritu/espiritu_prueba.tscn:15.
+
+Acción: compartir la selección de textura por especie y tamaño entre el
+retrato y la unidad. Para las tiras animadas, usar un fotograma individual
+de 32x32 y el tinte adecuado.
+
+5. P3: una aserción exige una presentación del HUD que ya cambió
+
+test_ataques_elementales.gd:40 busca dos puntos en Button.text. El HUD
+actual presenta 2/2 en el nodo Valor. La suite termina con 1 FAILED; las
+otras comprobaciones de esa ejecución no reportaron fallos.
+
+Referencia: scripts/HUD/hud.gd:695.
+
+Acción: comprobar las cargas en el control visible actual y su estado
+habilitado, junto con la recarga, sin exigir la representación antigua.
+
+Resultados de pruebas
+
+20 suites reportaron PASS:
+bestias, campaign_progression, campaign_safety, climas, combat_physics,
+critical_fixes, cursor_previa, guia_juego, herramientas_codice, input_map,
+mechanics_foundation, p1_layout_ui, p2_presentation, pausa_interfaz,
+shared_levels, speed_hazards, terra, ux_combate, wave_tactics y well_economy.
+
+1 suite terminó con aserciones fallidas: ataques_elementales.
+6 suites se interrumpieron: las enumeradas en el hallazgo 2.
+
+Terra falló inicialmente por desbloqueos heredados de otro test en el
+perfil compartido. En un perfil propio reportó PASS. Electricitas y
+tower_roles también dejaron de reportar sus fallos de bloqueo al aislarse,
+pero siguen interrumpiéndose por referencias retiradas. El ejecutor de
+pruebas debería asignar un perfil nuevo a cada caso.
+
+Se observaron avisos de objetos y recursos retenidos al cerrar. Hubo salidas
+nativas 0xC0000005 al terminar shared_levels y sprint_finale. shared_levels
+pasó al repetirse aisladamente; sprint_finale repitió el cierre anómalo tras
+el error de script. No se ha atribuido la causa a una fuga durante la partida.
+Conviene repetir los cierres con trazas después de reparar las pruebas.
+
+El aviso Failed to read the root certificate store aparece al arrancar el
+motor en este entorno. No se contó como fallo de lógica del juego.
+La carga de demos del addon también emite avisos de teclado no soportado
+por el servidor headless; no se atribuyeron a la interfaz del juego.
+
+Campaña simulada
+
+Nivel  Vida final  Fugas  Árboles perdidos  Resultado
+1      20/20       0      0                 Victoria
+2      20/20       0      0                 Victoria
+3      20/20       0      2                 Victoria
+4      20/20       0      0                 Victoria
+5      20/20       0      0                 Victoria
+6      20/20       0      6                 Victoria
+7      20/20       0      5                 Victoria
+8      20/20       0      0                 Victoria
+
+El controlador automático encontró una estrategia viable en los ocho
+niveles. Una semilla y una estrategia no demuestran un balance apropiado
+para jugadores humanos ni cubren los desafíos opcionales.
+
+Evidencia local y reproducción
+
+Logs: .godot/audit_logs/
+Pruebas aisladas: archivos *_isolated.log dentro de esa carpeta.
+Reproducciones: probe.log y probe_portraits.log.
+Campaña: .godot/campaign_combat_20261128_0-7_8x_audit.json.
+Esos archivos están ignorados por Git y pueden perderse al limpiar .godot.
+
+Motor usado: C:/Users/Admin/Desktop/godot/Godot_v4.7.2_console.exe
+Cada proceso recibió APPDATA y LOCALAPPDATA bajo .godot.
+Suites: --headless --path . --script res://tests/test_<caso>.gd
+        --quit-after 1200
+Campaña: --headless --path . --script res://tests/simulate_campaign.gd
+         -- --speed=8 --seed=20261128 --report-tag=audit
+
+Prioridad de trabajo
+
+Primero, reparar el ejecutor y las pruebas interrumpidas para recuperar
+una señal de regresión fiable. Después, corregir el silencio persistente
+y los retratos. Finalmente, repetir pruebas, revisar interfaz y audio con
+renderizado real, medir rendimiento y probar una exportación limpia.
+
+Esta auditoría no modifica el código, las estadísticas ni los recursos del
+juego. El único archivo añadido fuera de .godot es este informe.
+
+Correcciones posteriores a la auditoría
+
+El diagnóstico anterior describe el commit 49a32e8. A petición del usuario
+se aplicaron después las siguientes correcciones locales:
+
+- Ajustes guarda y restaura el silencio por bus; los sliders muestran cero
+  sin reactivar el audio al abrir la pantalla. Se conservan los perfiles
+  antiguos y se validan los tipos de los valores cargados.
+- Tablero y retratos comparten la selección de textura por especie y talla.
+  Los retratos usan un solo fotograma de 32x32. Flamma y Aqua declaran su
+  especie en sus escenas para que esa consulta funcione fuera del nivel.
+- Se migraron las seis suites interrumpidas al HUD, los sprites y los avisos
+  actuales. La prueba de hechizos comprueba las cargas en el nodo Valor.
+- tests/run_tests.ps1 ejecuta cada caso con un perfil nuevo y exige salida
+  correcta, marca PASS y ausencia de errores. Incluye pruebas negativas del
+  propio ejecutor. tests/README.txt explica su uso.
+- Se añadieron pruebas de retratos y de audio con reinicio real del proceso.
+  La prueba de Ventus desactiva la aparición automática de enemigos para
+  que su comprobación no dependa de una elección aleatoria entre unidades.
+- El gestor de música libera el recurso al detenerse y al salir del árbol.
+  La prueba de presentación también usa esa liberación antes del cierre.
+
+Los cierres nativos observados durante la validación se mantuvieron como
+fallos del ejecutor, incluso cuando las aserciones habían impreso PASS.
+La liberación de audio elimina los recursos de reproducción retenidos que
+se identificaron en las trazas. Las pruebas siguen siendo headless: esta
+corrección no acredita revisión visual, escucha real ni una exportación.
+
+Validación final de las correcciones: 29/29 suites aceptadas por el ejecutor,
+todas con marca PASS y salida 0, sin errores de script ni cierres nativos en
+esa pasada. Evidencia: .godot/test_runs/106f1c4813bf42e19e69c2c0350fdf4a/.
+Las pruebas negativas del ejecutor rechazaron un error de script, una salida
+sin PASS y una aserción fallida aunque el proceso imprimiera PASS.

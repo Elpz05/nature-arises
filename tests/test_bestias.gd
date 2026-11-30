@@ -43,6 +43,17 @@ func _run():
 		stage.set_process(false)
 		stage.set_physics_process(false)
 		_check(stage.inicializado and stage.TIPOS_BESTIA.size() == 7, "Both levels initialize with seven beast scene assignments")
+		for tipo in stage.TIPOS_BESTIA:
+			var enemy = _enemy(stage, tipo, 50.0, "mediano")
+			var expected_path := "res://sprites/beasts/%s/medium/idle/beast_%s_medium_idle.png" % [tipo, tipo]
+			_check(enemy.sprite.texture.resource_path == expected_path, "Every medium beast uses its own second-phase sprite")
+			_check(enemy.sprite.hframes == 6 and enemy.sprite.get_rect().size == Vector2(32, 32), "Medium sprite sheets have six complete frames")
+			_check(enemy.sprite.scale.is_equal_approx(Vector2.ONE * 1.3 * enemy.ESCALA_SPRITE_ANIMADO) and enemy.colision.scale.is_equal_approx(Vector2.ONE * 1.3), "Medium beasts scale their sprite for readability while keeping the collision scale")
+			enemy._physics_process(0.25)
+			_check(enemy.sprite.frame == 1, "Medium idle animation advances at four frames per second")
+			enemy._physics_process(1.25)
+			_check(enemy.sprite.frame == 0, "Medium idle animation loops after six frames")
+			enemy.get_parent().queue_free()
 		for tipo in expected:
 			for size_index in 3:
 				var enemy = _enemy(stage, tipo, 50.0, stage.TAMANOS[size_index])

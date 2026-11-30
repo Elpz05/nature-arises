@@ -10,6 +10,9 @@ const NIVELES = preload("res://scripts/nivel/campana.gd").ESCENAS
 const ESCENA_SLOTS := "res://escenas/escenas_menu/file_menu.tscn"
 const ESCENA_CAMPANA := "res://escenas/escenas_niveles/campana_completada.tscn"
 const RUTA_CODEX := "user://codice.cfg"
+# Estrellas por nivel según la vida final del Árbol Madre: 1 por ganar, 2 desde
+# la mitad, 3 desde el 90 %.
+const UMBRALES_ESTRELLAS := [0.5, 0.9]
 
 var slot_actual := -1
 var datos := {}
@@ -74,14 +77,33 @@ func _registrar_descubrimientos(progreso: Dictionary) -> bool:
 			_codice_pendiente = true
 	return not _codice_pendiente or _guardar_codice()
 
-func registrar_victoria(n: int) -> bool:
+static func calcular_estrellas(vida: int, maxima: int) -> int:
+	if vida <= 0 or maxima <= 0:
+		return 0
+	var estrellas := 1
+	for umbral in UMBRALES_ESTRELLAS:
+		if float(vida) / maxima >= umbral:
+			estrellas += 1
+	return estrellas
+
+func estrellas_de(n: int, entrada: Variant = null) -> int:
+	var d := validar_datos(datos if entrada == null else entrada)
+	return d.estrellas[n] if n >= 0 and n < d.estrellas.size() else 0
+
+func total_estrellas(entrada: Variant = null) -> int:
+	var total := 0
+	for valor in validar_datos(datos if entrada == null else entrada).estrellas:
+		total += valor
+	return total
+
+func registrar_victoria(n: int, estrellas := 1) -> bool:
 	if n < 0 or n >= NIVELES.size():
 		return false
 	# Una victoria final también repara un archivo perdido durante la sesión.
 	if es_ultimo_nivel(n) and not _verificar_codice_completo(_ruta_codice):
 		_codice_pendiente = true
 	var perfil_guardado := _registrar_descubrimientos(validar_datos({"version": VERSION_GUARDADO, "nivel_actual": n + 1}))
-	var partida_guardada := not _slot_valido(slot_actual) or completar_nivel(n)
+	var partida_guardada := not _slot_valido(slot_actual) or completar_nivel(n, estrellas)
 	return perfil_guardado and partida_guardada
 
 func _ruta(i: int) -> String:
@@ -91,7 +113,13 @@ func _slot_valido(i: int) -> bool:
 	return i >= 0 and i < TOTAL_SLOTS
 
 func datos_nuevos() -> Dictionary:
-	return {"version": VERSION_GUARDADO, "nivel_actual": 0, "niveles_completados": [], "plantas": [0], "ataques": [0], "campana_completada": false}
+	return {"version": VERSION_GUARDADO, "nivel_actual": 0, "niveles_completados": [], "plantas": [0], "ataques": [0], "campana_completada": false, "estrellas": _sin_estrellas()}
+
+func _sin_estrellas() -> Array:
+	var lista: Array = []
+	lista.resize(NIVELES.size())
+	lista.fill(0)
+	return lista
 
 # JSON decodifica números como float; acepta enteros y cadenas numéricas de
 # perfiles antiguos, sin convertir booleanos, fracciones, NaN ni objetos.
@@ -144,6 +172,19 @@ func validar_datos(entrada: Variant) -> Dictionary:
 	resultado["plantas"] = plantas
 	resultado["ataques"] = ataques
 	resultado["campana_completada"] = progreso >= NIVELES.size()
+	# Mejor marca por nivel (0–3). Un nivel superado en una partida antigua vale 1.
+	var guardadas: Variant = resultado.get("estrellas")
+	var estrellas: Array = []
+	for n in NIVELES.size():
+		var valor := 0
+		if guardadas is Array and n < guardadas.size():
+			valor = clampi(_entero_seguro(guardadas[n], 0), 0, 3)
+		if completados.has(n):
+			valor = maxi(valor, 1)
+		else:
+			valor = 0
+		estrellas.append(valor)
+	resultado["estrellas"] = estrellas
 	return resultado
 
 func campana_completada(entrada: Variant = null) -> bool:
@@ -213,7 +254,8 @@ func borrar(i: int):
 			DirAccess.remove_absolute(ruta)
 	_slots_reparados.erase(i)
 
-func entrar(i: int):
+# nivel < 0 continúa la campaña; un nivel ya alcanzado se puede rejugar.
+func entrar(i: int, nivel := -1):
 	if not _slot_valido(i):
 		return
 	slot_actual = i
@@ -222,14 +264,15 @@ func entrar(i: int):
 	else:
 		datos = datos_nuevos()
 		guardar()
-	ir_a_nivel(datos.nivel_actual)
+	ir_a_nivel(nivel if nivel >= 0 and nivel <= mini(datos.nivel_actual, NIVELES.size() - 1) else datos.nivel_actual)
 
-func completar_nivel(n: int) -> bool:
+func completar_nivel(n: int, estrellas := 1) -> bool:
 	if n < 0 or n >= NIVELES.size():
 		return false
 	datos = validar_datos(datos)
 	if not datos.niveles_completados.has(n):
 		datos.niveles_completados.append(n)
+	datos.estrellas[n] = maxi(datos.estrellas[n], clampi(estrellas, 1, 3))
 	datos.nivel_actual = maxi(datos.nivel_actual, n + 1)
 	datos = validar_datos(datos)
 	return guardar() == true

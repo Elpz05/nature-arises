@@ -128,8 +128,9 @@ func _proyectiles(activo: bool) -> Array:
 
 func _natura_y_veneno():
 	var nivel = _level()
-	_check(nivel._plantar(Vector2i(5, 5), 0), "Natura fixture must plant")
-	var arbol = nivel.arboles_plantados[Vector2i(5, 5)]
+	var celda_natura: Vector2i = nivel.parcelas_secano[0]
+	_check(nivel._plantar(celda_natura, 0), "Natura fixture must plant")
+	var arbol = nivel.arboles_plantados[celda_natura]
 	var imagen := NATURA.get_image()
 	for i in range(5):
 		var original := imagen.get_region(Rect2i(i * 32, 0, 32, 32))
@@ -145,7 +146,7 @@ func _natura_y_veneno():
 		arbol._aplicar_tamano(tamano)
 		var esperado: float = arbol._datos(tamano).radio * nivel.TAM_CELDA
 		_check(is_equal_approx(arbol.forma.shape.radius * arbol.forma.global_scale.x, esperado)
-			and arbol.global_position == nivel.suelo.map_to_local(Vector2i(5, 5)),
+			and arbol.global_position == nivel.suelo.map_to_local(celda_natura),
 			"Natura physics range and shot origin must match the board anchor for " + tamano)
 	nivel._crear_espiritu("natura", "pequeno", 100.0)
 	var bestia = nivel.ruta.get_child(0).get_child(0)
@@ -166,8 +167,8 @@ func _clima():
 	gestor.nivel = nivel
 	nivel.gestor_clima = gestor
 	nivel.add_child(gestor)
-	var celda := Vector2i(9, 3)
-	nivel._plantar(celda, 0)
+	var celda: Vector2i = nivel.parcelas_secano[0]
+	_check(nivel._plantar(celda, 0), "Eruption fixture must plant")
 	gestor._anunciar("geiser")
 	gestor.presentar_avisos(20.0)
 	_check(_de("aviso", "geiser").is_empty(), "Preparation is silent")
@@ -210,7 +211,7 @@ func _run():
 	_check(con_fx == _proyectiles(false), "Presentation toggle preserves same-seed damage and RNG")
 	_natura_y_veneno()
 	_clima()
-	root.get_node("MusicaManager").player.stop()
+	root.get_node("MusicaManager").detener()
 	await process_frame
 	print("P2 presentation: " + ("PASS" if _errores == 0 else "FAIL (%d)" % _errores))
 	quit(_errores)

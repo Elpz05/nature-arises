@@ -1,5 +1,7 @@
 # Bestias: siete elementos y tres tamaños
 
+Las siete bestias medianas (segunda fase) usan sus sprites propios de `sprites/beasts/<elemento>/medium/idle/`, con seis fotogramas de 32×32 a 4 FPS y filtrado de píxel. Conservan la escala y colisión medianas existentes. Las texturas exportadas de las escenas siguen teniendo prioridad.
+
 Las siete familias se asignan en ambos niveles en el orden `natura, flamma, aqua, terra, electricitas, glacies, venenum`, sin cambiar los índices anteriores. Los cuatro tipos nuevos tienen escenas heredadas, colores provisionales y nombres/habilidades visibles sobre la barra de vida. Sus tamaños usan la escala existente del cuerpo y su colisión.
 
 | Bestia | Vida pequeño / mediano / grande | Velocidad (casillas/s) | Daño de contacto |

@@ -24,6 +24,8 @@ func _ready() -> void:
 		$Particulas.hide()
 	boton_hud_debug.set_pressed_no_signal(Ajustes.hud_debug_activo())
 	boton_hud_debug.toggled.connect(Ajustes.establecer_hud_debug)
+	# Herramienta de desarrollo: no se ofrece al jugador en versiones exportadas.
+	boton_hud_debug.visible = OS.is_debug_build()
 	boton_numeros_dano.set_pressed_no_signal(Ajustes.numeros_dano_activos())
 	boton_numeros_dano.toggled.connect(Ajustes.establecer_numeros_dano)
 	_crear_control_ambiente()
@@ -31,9 +33,10 @@ func _ready() -> void:
 	for accion in ControlesManager.acciones_configurables:
 		crear_fila(accion)
 	var fila := HBoxContainer.new()
-	var etiqueta := Label.new()
+	# Misma fuente y estilo que las demás filas de ajustes.
+	var modelo := boton_numeros_dano.get_parent().get_node("FilaSonidos").get_child(0) as Label
+	var etiqueta := modelo.duplicate() as Label
 	etiqueta.text = "Tamaño de interfaz"
-	etiqueta.add_theme_color_override("font_color", Color("#18120c"))
 	etiqueta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fila.add_child(etiqueta)
 	selector_escala = OptionButton.new()
@@ -204,7 +207,7 @@ func _input(event: InputEvent) -> void:
 	%LabelConflicto.hide()
 	ControlesManager.borrar_eventos_del_tipo(accion_esperando, tipo_esperando)
 	InputMap.action_add_event(accion_esperando, event)
-	boton_esperando.text = event.as_text()
+	boton_esperando.text = ControlesManager.texto_evento(event)
 	boton_esperando.tooltip_text = boton_esperando.text
 	ControlesManager.guardar_controles()
 	terminar_captura()

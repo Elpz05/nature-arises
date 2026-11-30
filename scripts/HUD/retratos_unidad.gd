@@ -4,9 +4,14 @@ static func bestia(escena: PackedScene, tamano: String) -> Dictionary:
 	if escena == null:
 		return {}
 	var unidad := escena.instantiate()
-	var sprite := unidad.get_node("Sprite2D") as Sprite2D
-	var textura: Texture2D = unidad.get("textura_" + tamano)
-	var retrato := {"textura": textura if textura != null else sprite.texture, "tinte": sprite.modulate * sprite.self_modulate}
+	var visual: Dictionary = unidad.obtener_visual(tamano)
+	var textura: Texture2D = visual.textura
+	if textura != null and visual.fotogramas > 1:
+		var fotograma := AtlasTexture.new()
+		fotograma.atlas = textura
+		fotograma.region = Rect2(0, 0, textura.get_width() / visual.fotogramas, textura.get_height())
+		textura = fotograma
+	var retrato := {"textura": textura, "tinte": visual.tinte}
 	unidad.free()
 	return retrato
 

@@ -39,9 +39,19 @@ const SPRITES_PEQUENOS := {
 	"terra": preload("res://sprites/beasts/terra/little/idle/beast_terra_little_idle.png"),
 	"venenum": preload("res://sprites/beasts/venenum/little/idle/beast_venenum_little_idle.png"),
 }
+const SPRITES_MEDIANOS := {
+	"natura": preload("res://sprites/beasts/natura/medium/idle/beast_natura_medium_idle.png"),
+	"aqua": preload("res://sprites/beasts/aqua/medium/idle/beast_aqua_medium_idle.png"),
+	"electricitas": preload("res://sprites/beasts/electricitas/medium/idle/beast_electricitas_medium_idle.png"),
+	"flamma": preload("res://sprites/beasts/flamma/medium/idle/beast_flamma_medium_idle.png"),
+	"glacies": preload("res://sprites/beasts/glacies/medium/idle/beast_glacies_medium_idle.png"),
+	"terra": preload("res://sprites/beasts/terra/medium/idle/beast_terra_medium_idle.png"),
+	"venenum": preload("res://sprites/beasts/venenum/medium/idle/beast_venenum_medium_idle.png"),
+}
 const SPRITE_FLAMMA_GRANDE = preload("res://sprites/beasts/flamma/big/idle/beast_flamma_big_idle.png")
 const DURACION_FOTOGRAMA := 0.25
-const ESCALA_SPRITE_ANIMADO := 2.0
+# Las bestias deben leerse de un vistazo: su elemento decide la defensa.
+const ESCALA_SPRITE_ANIMADO := 2.8
 
 var tiempo_animacion := 0.0
 
@@ -72,6 +82,14 @@ var resolver_avance: Callable
 var puede_avanzar: Callable
 var recarga_contacto := 0.0
 var congelacion_restante := 0.0
+# Una torre Glacies congela 2 s y dispara 1/s: renovando sin límite dejaría a
+# las bestias inmóviles para siempre y la ronda no terminaría nunca. Por eso una
+# cadena de congelaciones dura como máximo CONGELACION_MAXIMA y, al terminar,
+# la bestia queda INMUNIDAD_CONGELACION segundos sin poder congelarse.
+const CONGELACION_MAXIMA := 3.0
+const INMUNIDAD_CONGELACION := 2.0
+var congelacion_acumulada := 0.0
+var inmunidad_congelacion := 0.0
 var veneno_restante := 0.0
 var veneno_por_segundo := 0.0
 var factor_lentitud_veneno := 1.0
@@ -125,13 +143,14 @@ func _calcular_avance(delta: float) -> float:
 	return desplazamiento
 
 func aplicar_congelacion(duracion: float):
-	if muerto or is_queued_for_deletion() or duracion <= 0.0:
+	if muerto or is_queued_for_deletion() or duracion <= 0.0 or inmunidad_congelacion > 0.0:
 		return
-	congelacion_restante = maxf(congelacion_restante, duracion)
+	congelacion_restante = maxf(congelacion_restante, minf(duracion, CONGELACION_MAXIMA - congelacion_acumulada))
 	queue_redraw()
 
 func remover_congelacion():
 	congelacion_restante = 0.0
+	congelacion_acumulada = 0.0
 	if efecto_movimiento.elemento == "glacies":
 		efecto_movimiento.limpiar()
 	queue_redraw()
@@ -236,30 +255,39 @@ func _draw():
 	ICONOS.dibujar_vida(self, Vector2(0, y), 38.0, obtener_porcentaje_vida())
 	ICONOS.dibujar_fila(self, obtener_iconos_combate(), Vector2(0, y - 13), 76.0)
 
-func _aplicar_sprite():
+func obtener_visual(talla: String) -> Dictionary:
 	var texturas := {
 		"pequeno": textura_pequeno,
 		"mediano": textura_mediano,
 		"grande": textura_grande,
 	}
-	var tex: Texture2D = texturas[tamano]
+	var tex: Texture2D = texturas[talla]
+	var visual := get_node("Sprite2D") as Sprite2D
+	if tex != null:
+		return {"textura": tex, "fotogramas": 1, "animado": false, "tinte": visual.modulate * visual.self_modulate}
+	var tira: Texture2D = SPRITES_MEDIANOS.get(tipo) if talla == "mediano" else SPRITES_PEQUENOS.get(tipo)
+	if tipo == "flamma" and talla == "grande":
+		tira = SPRITE_FLAMMA_GRANDE
+	if tira != null:
+		@warning_ignore("integer_division")
+		return {"textura": tira, "fotogramas": tira.get_width() / 32, "animado": true, "tinte": visual.self_modulate}
+	return {"textura": visual.texture, "fotogramas": visual.hframes, "animado": false, "tinte": visual.modulate * visual.self_modulate}
+
+func _aplicar_sprite():
+	var visual := obtener_visual(tamano)
 	var escala: Vector2 = Vector2.ONE * ESCALA[tamano]
 	colision.scale = escala
-	if tex != null:
-		sprite.texture = tex
+	sprite.texture = visual.textura
+	sprite.frame = 0
+	sprite.hframes = visual.fotogramas
+	if visual.animado:
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.modulate = Color.WHITE
+		sprite.scale = escala * ESCALA_SPRITE_ANIMADO
+	elif {"pequeno": textura_pequeno, "mediano": textura_mediano, "grande": textura_grande}[tamano] != null:
 		sprite.scale = escala_sprite_base
 	else:
-		var tira: Texture2D = SPRITES_PEQUENOS.get(tipo)
-		if tipo == "flamma" and tamano == "grande":
-			tira = SPRITE_FLAMMA_GRANDE
-		if tira != null:
-			sprite.texture = tira
-			sprite.hframes = tira.get_width() / 32
-			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			sprite.modulate = Color.WHITE
-			sprite.scale = escala * ESCALA_SPRITE_ANIMADO
-		else:
-			sprite.scale = escala_sprite_base * escala
+		sprite.scale = escala_sprite_base * escala
 
 func _physics_process(delta: float):
 	if muerto or is_queued_for_deletion() or get_parent().is_queued_for_deletion():
@@ -289,6 +317,11 @@ func _physics_process(delta: float):
 	if muerto or get_parent().is_queued_for_deletion() or renacio != ya_renacio:
 		return
 	var tiempo_congelado := minf(delta, congelacion_restante)
+	inmunidad_congelacion = maxf(0.0, inmunidad_congelacion - delta)
+	congelacion_acumulada += tiempo_congelado
+	if congelacion_restante > 0.0 and congelacion_restante <= delta:
+		inmunidad_congelacion = INMUNIDAD_CONGELACION
+		congelacion_acumulada = 0.0
 	congelacion_restante = maxf(0.0, congelacion_restante - delta)
 	lentitud_restante = maxf(0.0, lentitud_restante - delta)
 	if lentitud_restante == 0.0:

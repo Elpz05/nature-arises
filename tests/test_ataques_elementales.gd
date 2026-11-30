@@ -37,7 +37,7 @@ func _run():
 	level.set_physics_process(false)
 	level.clima = "despejado"
 	_check(level.hud.ATAQUES_ACTIVOS.size() == 7 and level.cargas[6] == 2, "Lab enables seven spells and gives Venenum two whole charges")
-	_check(level.hud.botones_ataque[6].text.contains("●●") and level.hud.botones_ataque[6].tooltip_text.contains("2/2"), "HUD displays whole Venenum charges as pips")
+	_check(level.hud.botones_ataque[6].get_node("Valor").text == "2/2" and not level.hud.botones_ataque[6].disabled, "HUD displays two available Venenum charges")
 	var immune := {"Natura": ["flamma", "venenum"], "Flamma": ["flamma", "aqua"], "Aqua": ["aqua"], "Terra": ["terra"], "Electricitas": ["electricitas"], "Glacies": ["glacies"], "Venenum": ["venenum"]}
 	for spell in immune:
 		for tipo in immune[spell]:
@@ -181,24 +181,24 @@ func _run():
 	replace_damage.aplicar_ataque_elemental("Venenum", 0.0, true)
 	replace_damage.aplicar_ataque_elemental("Flamma", 0.0)
 	_check(replace_damage.efecto_dano.elemento == "flamma" and replace_damage.efecto_movimiento.elemento == "natura", "A damage spell can replace a damage effect independently")
-	# Whole charges, no overspending, one recovered charge per three seconds.
+	# Whole charges, no overspending, one recovered charge per interval (18 s base).
 	_check(level.cargas[6] == 1 and level._lanzar_ataque(Vector2(1800, 1000), 6), "Venenum consumes one charge at a time")
 	_check(level.cargas[6] == 0 and not level._lanzar_ataque(center, 6) and level.hud.botones_ataque[6].disabled, "Empty charges cannot cast or go negative")
-	level._actualizar_recargas(5.0)
-	_check(level.cargas[6] == 0 and level.recarga[6] == 5.0 and level.hud.barras_recarga[6].value == 50.0 and level.hud.botones_ataque[6].tooltip_text.contains("cada 10 s"), "Venenum's ten-second timer and HUD stay in sync")
-	level._actualizar_recargas(5.0)
-	_check(level.cargas[6] == 1 and level.recarga[6] == 10.0, "First recharge restores one whole charge")
-	level._actualizar_recargas(12.0)
+	level._actualizar_recargas(15.0)
+	_check(level.cargas[6] == 0 and level.recarga[6] == 15.0 and level.hud.barras_recarga[6].value == 50.0 and level.hud.botones_ataque[6].tooltip_text.contains("cada 30 s"), "Venenum's 30-second timer and HUD stay in sync")
+	level._actualizar_recargas(15.0)
+	_check(level.cargas[6] == 1 and level.recarga[6] == 30.0, "First recharge restores one whole charge")
+	level._actualizar_recargas(36.0)
 	_check(level.cargas[6] == 2 and level.recarga[6] == 0.0, "Long recharge steps cap at two charges")
 	level._lanzar_ataque(Vector2(1800, 1000), 5)
 	level._lanzar_ataque(Vector2(1800, 1000), 5)
-	level._actualizar_recargas(3.0)
-	_check(level.cargas[5] == 1 and level.recarga[5] == 3.0 and level.hud.barras_recarga[5].value == 50.0, "Glacies stays spent for six seconds")
-	level._actualizar_recargas(9.0)
+	level._actualizar_recargas(12.0)
+	_check(level.cargas[5] == 1 and level.recarga[5] == 12.0 and level.hud.barras_recarga[5].value == 50.0, "Glacies stays spent for 24 seconds")
+	level._actualizar_recargas(36.0)
 	_check(level.cargas[5] == 3 and level.recarga[5] == 0.0, "Glacies restores each charge on its own interval")
 	level._lanzar_ataque(Vector2(1800, 1000), 1)
 	level._lanzar_ataque(Vector2(1800, 1000), 1)
-	level._actualizar_recargas(3.0)
+	level._actualizar_recargas(18.0)
 	_check(level.cargas[1] == 2.0 and level.hud.barras_recarga[1].visible, "Multi-charge abilities recharge gradually rather than refill instantly")
 	_check(not level._lanzar_ataque(center, -1) and not level._lanzar_ataque(center, 7), "Invalid spell indices are rejected safely")
 	var paused_enemy = _enemy(level)

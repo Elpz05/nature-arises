@@ -21,6 +21,7 @@ func _run():
 	var level = load("res://demo/mecanicas_lluvia.tscn").instantiate()
 	root.add_child(level)
 	level.set_process(false)
+	level.set_physics_process(false)
 	_check(level.inicializado, "Rain laboratory must initialize")
 	var wet := Vector2i(6, 4)
 	var grass := Vector2i(6, 3)

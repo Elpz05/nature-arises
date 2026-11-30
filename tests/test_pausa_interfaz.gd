@@ -45,7 +45,7 @@ func _probar_ajustes_volcan():
 		nivel.gestor_clima.set_process(false)
 		await process_frame
 		await process_frame
-		var celda := Vector2i(5, 5)
+		var celda: Vector2i = nivel.celdas_geiser[0] + Vector2i.DOWN
 		_comprobar(nivel._plantar(celda, 0), "El volcán tiene una planta junto al géiser")
 		var arbol: Arbol = nivel.arboles_plantados[celda]
 		for i in [1, 2, 4, 8].find(velocidad):
@@ -137,9 +137,10 @@ func _probar():
 	var borde_tablero: Vector2 = nivel.suelo.get_global_transform_with_canvas() * Vector2(0, 17 * 64)
 	_comprobar(borde_tablero.y <= hud.barra.get_global_rect().position.y, "La barra ampliada deja visible toda la última fila")
 
-	var inicio := Vector2i(2, 4)
-	var recto := Vector2i(8, 4)
-	var diagonal := Vector2i(3, 5)
+	# Filas 3 y 4, por encima del primer tramo del camino.
+	var inicio := Vector2i(2, 3)
+	var recto := Vector2i(8, 3)
+	var diagonal := Vector2i(3, 4)
 	nivel.parcelas_secano.assign([inicio, recto, diagonal])
 	nivel.cursor_tablero = inicio
 	nivel._on_semilla_pulsada(0, false)

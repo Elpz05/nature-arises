@@ -167,9 +167,9 @@ func _run():
 		root.push_input(_pad(JOY_BUTTON_A, false), true)
 		_check(level.arboles_plantados.has(level.parcelas_secano[1]), "Joypad confirmation must place at the grid cursor")
 		var original_plots: Array[Vector2i] = level.parcelas_secano.duplicate()
-		var first := Vector2i(12, 15)
-		var second := Vector2i(16, 15)
-		var third := Vector2i(20, 15)
+		var first := Vector2i(12, 16)
+		var second := Vector2i(16, 16)
+		var third := Vector2i(20, 16)
 		level.parcelas_secano.assign([first, second, third])
 		level.cursor_tablero = first
 		Input.action_press("Derecha", 0.1)

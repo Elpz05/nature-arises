@@ -106,9 +106,20 @@ var ronda := 1
 var ronda_activa := false
 const VELOCIDADES := [1.0, 2.0, 4.0, 8.0]
 const PASOS_VELOCIDAD := [8, 8, 16, 32]
+# Bestias extra por ronda en la campaña, como fracción del plan (índice = nivel).
+const REFUERZO_CAMPANA := [0.2, 0.7, 0.6, 0.5, 1.0, 0.4, 0.5, 0.6]
+# Vida extra de las bestias en la campaña (índice = nivel), sobre _ajuste_ronda.
+const VIDA_CAMPANA := [2.2, 1.8, 1.9, 1.6, 1.6, 0.8, 0.9, 1.33]
+# Velocidad extra (índice = nivel): presiona sin alargar las rondas.
+const VELOCIDAD_CAMPANA := [1.0, 1.0, 1.0, 1.0, 1.1, 1.0, 1.0, 1.12]
+# El desafío opcional repite su receta este número de veces.
+const REPETICIONES_DESAFIO := 2
 const REFUERZOS_FINALES := ["electricitas", "terra", "venenum", "aqua", "electricitas"]
 var velocidad_partida := 1.0
 var ajustes_campana_activos := true
+# Escalado de dificultad de la campaña (refuerzos, vida y velocidad extra y
+# desafío doble). Los tests de recetas lo apagan para comprobar el diseño base.
+var escalar_campana := true
 var _reloj_ui := -1.0
 var _bumper_pendiente: InputEventJoypadButton
 var _plazo_bumper := 0
@@ -448,7 +459,7 @@ func _actualizar_cursor(delta: float):
 	usar_cursor_tablero = true
 	var direccion := _direccion_cursor
 	if vector.dot(Vector2(direccion)) <= 0.0:
-		direccion = Vector2i(signf(vector.x), 0) if absf(vector.x) >= absf(vector.y) else Vector2i(0, signf(vector.y))
+		direccion = Vector2i(int(signf(vector.x)), 0) if absf(vector.x) >= absf(vector.y) else Vector2i(0, int(signf(vector.y)))
 	_espera_cursor -= delta
 	if direccion != _direccion_cursor or _espera_cursor <= 0.0:
 		_mover_cursor(direccion)
@@ -505,7 +516,7 @@ func _generar_tablero():
 			suelo.set_cell(Vector2i(x, y), source_pasto, coords)
 
 func _crear_arte_bioma():
-	if clima not in ["volcan", "ventisca", "tormenta"] or DisplayServer.get_name() == "headless":
+	if not preload("res://scripts/nivel/arte_bioma.gd").PALETAS.has(clima) or DisplayServer.get_name() == "headless":
 		return
 	var arte := preload("res://scripts/nivel/arte_bioma.gd").new()
 	arte.nivel = self
@@ -565,14 +576,22 @@ func _marcar_terreno():
 	add_child(marcas)
 	move_child(marcas, arboles.get_index())
 
+const MARCAS = preload("res://scripts/nivel/marcas_mundo.gd")
+
+# Las marcas son parte del mundo (tierra labrada, poza, losas); destacada solo
+# añade el resalte de casilla válida encima de la marca ya dibujada.
 func _dibujar_parcela(lienzo: Node2D, celda: Vector2i, id: String, destacada := false):
 	var centro := lienzo.to_local(suelo.to_global(suelo.map_to_local(celda)))
-	var parcela := Rect2(centro - Vector2.ONE * 24, Vector2.ONE * 48)
-	var fondo := Color(0.10, 0.18, 0.18, 0.68) if id == "gota" else Color(0.12, 0.14, 0.13, 0.62)
 	if destacada:
-		fondo = Color(0.16, 0.46, 0.35, 0.85)
-	lienzo.draw_rect(parcela, fondo)
-	ICONOS.dibujar(lienzo, id, centro, 3.1, false, destacada)
+		MARCAS.resalte(lienzo, centro)
+		return
+	match id:
+		"gota":
+			MARCAS.poza(lienzo, centro)
+		"puesto_terra":
+			MARCAS.puesto_terra(lienzo, centro)
+		_:
+			MARCAS.parcela(lienzo, centro)
 
 func _dibujar_ruta_principal(lienzo: Node2D):
 	var celdas := _celdas_de(puntos_ruta)
@@ -587,7 +606,7 @@ func _dibujar_ruta_principal(lienzo: Node2D):
 		var cola := centro - direccion * 5.0
 		lienzo.draw_polyline(PackedVector2Array([cola + lado, punta, cola - lado]), Color(0.07, 0.14, 0.17, 0.52), 4.0, true)
 	var entrada := lienzo.to_local(suelo.to_global(suelo.map_to_local(celdas[0])))
-	ICONOS.dibujar(lienzo, "entrada", entrada, 2.9)
+	MARCAS.entrada(lienzo, entrada)
 
 func _generar_curva():
 	ruta.curve = _curva_de(puntos_ruta, ruta)
@@ -655,9 +674,9 @@ func _marcar_atajos():
 				var flecha := PackedVector2Array([centro - lado - direccion * 6.0, centro + direccion * 6.0, centro + lado - direccion * 6.0])
 				marcas.draw_polyline(flecha, Color(0.12, 0.10, 0.09), 7.0, true)
 				marcas.draw_polyline(flecha, color, 3.0, true)
-			var entrada := marcas.to_local(suelo.to_global(suelo.map_to_local(datos.tramo[0]))) + Vector2(-18, -9)
-			marcas.draw_string_outline(ThemeDB.fallback_font, entrada, tipo.left(1).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 5, Color.BLACK)
-			marcas.draw_string(ThemeDB.fallback_font, entrada, tipo.left(1).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, color)
+			# Medallón con el icono del elemento en la boca del atajo: se lee sin el Códice.
+			var entrada := marcas.to_local(suelo.to_global(suelo.map_to_local(datos.tramo[1])))
+			ICONOS.dibujar(marcas, ICONOS.ELEMENTOS[TIPOS_BESTIA.find(tipo)], entrada, 2.6, true, true)
 	)
 	add_child(marcas)
 
@@ -757,6 +776,8 @@ func _resumen_combate() -> Dictionary:
 	return {"estado": estado, "entrantes": entrantes, "por_aparecer": pendientes, "activos": activos, "restantes": pendientes + activos}
 
 func _actualizar_combate_hud():
+	if inicializado:
+		hud.mostrar_restantes(_bestias_en_camino() + cola_bestias.size() if ronda_activa and not terminado else -1)
 	if inicializado and ronda_activa and hud.panel_ola.visible:
 		hud.actualizar_combate(_resumen_combate())
 
@@ -785,6 +806,15 @@ func _expandir_receta(receta: Variant) -> Array[String]:
 	return plan
 
 func _ajuste_ronda(numero: int) -> Vector3:
+	var ajuste := _ajuste_ronda_base(numero)
+	# La ronda 1 queda tal cual se diseñó: es el calentamiento y coincide con la previa.
+	if escalar_campana and ajustes_campana_activos and _es_escena_campana() and numero > 1:
+		var indice := clampi(numero_nivel, 0, VIDA_CAMPANA.size() - 1)
+		ajuste.x *= VIDA_CAMPANA[indice]
+		ajuste.y *= VELOCIDAD_CAMPANA[indice]
+	return ajuste
+
+func _ajuste_ronda_base(numero: int) -> Vector3:
 	if not ajustes_campana_activos or not _es_escena_campana() or numero <= 1:
 		return Vector3.ONE
 	if numero_nivel == 0:
@@ -805,8 +835,16 @@ func _plan_de_ronda(numero: int, incluir_desafio: bool, mezclar: bool = false) -
 		plan.shuffle()
 	if ajustes_campana_activos and _es_escena_campana() and numero == 5 and numero_nivel >= 3:
 		plan.append(REFUERZOS_FINALES[numero_nivel - 3] + ":mediano")
+	var campana := escalar_campana and ajustes_campana_activos and _es_escena_campana()
+	if campana and numero > 1:
+		var base := plan.duplicate()
+		var extra := roundi(base.size() * REFUERZO_CAMPANA[clampi(numero_nivel, 0, REFUERZO_CAMPANA.size() - 1)])
+		# Los refuerzos son bestias normales: el divisor es único y diseñado a mano.
+		for i in extra:
+			plan.append(String(base[i % base.size()]).trim_suffix(":divisor"))
 	if incluir_desafio and desafios_ronda.has(numero):
-		plan.append_array(_expandir_receta(desafios_ronda[numero]))
+		for i in REPETICIONES_DESAFIO if campana else 1:
+			plan.append_array(_expandir_receta(desafios_ronda[numero]))
 	return plan
 
 func _contar_bestias(plan: Array) -> Dictionary:
@@ -1205,7 +1243,8 @@ func _ganar_nivel():
 		if not ataques_ganados.has(i):
 			nombres_ataques.append(i)
 
-	var guardado_correcto := not es_campana or Guardado.registrar_victoria(numero_nivel)
+	var estrellas: int = Guardado.calcular_estrellas(arbol_meta.vida, arbol_meta.vida_maxima)
+	var guardado_correcto := not es_campana or Guardado.registrar_victoria(numero_nivel, estrellas)
 	if victoria_escena == null:
 		push_error("Falta asignar Victoria Escena en el Inspector del nivel")
 		return
@@ -1219,6 +1258,7 @@ func _ganar_nivel():
 	v.desbloqueos = nombres
 	v.desbloqueos_ataques = nombres_ataques
 	v.guardado_correcto = guardado_correcto
+	v.estrellas = estrellas if es_campana else 0
 	add_child(v)
 	get_tree().paused = true
 
@@ -1681,7 +1721,7 @@ func _mostrar_info_torre(celda: Vector2i):
 	if datos.nivel_congelacion > 0 or clima == "ventisca":
 		detalles.append("Escarcha %d/3%s" % [datos.nivel_congelacion, " · Protegido por Flamma" if datos.protegido_ventisca else ""])
 	if clima == "derrumbe" and arbol.elemento == "terra":
-		detalles.append("Rocas absorbidas %d/3" % datos.golpes_derrumbe)
+		detalles.append("Rocas absorbidas %d/%d" % [datos.golpes_derrumbe, datos.rocas_maximas])
 	if datos.bono_geiser > 0.0:
 		detalles.append("Géiser: cadencia +25%% por %.1f s" % datos.bono_geiser)
 	if datos.congelado_por_aura:

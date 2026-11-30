@@ -356,6 +356,7 @@ func radiacion():
 		var arbol = nivel.arboles_plantados.get(celda)
 		if not is_instance_valid(arbol) or arbol.is_queued_for_deletion() or arbol.vida <= 0 or arbol.elemento == "venenum":
 			continue
+		@warning_ignore("integer_division")
 		arbol.recibir_dano(DANO_RADIACION / 2 if protegidas.has(celda) else DANO_RADIACION)
 	_registrar("Pulso radiactivo: -6 HP · Junto a Aqua: -3 HP · Venenum inmune", "radiacion")
 

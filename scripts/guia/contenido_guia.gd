@@ -38,7 +38,7 @@ const LECCIONES := [
 	],
 	[
 		["Aviso de roca", "Cada 15 s cae una roca de arriba abajo. La franja naranja marca la columna 2.5 s antes. Sin Terra, la caída destruye las unidades de esa columna."],
-		["Escudo de Terra", "Pon Terra en un puesto alto de la columna para proteger lo que quede debajo. Bloquea tres rocas y se rompe con la tercera. Si el aviso cae en una columna sin puesto, evita invertir allí hasta que pase."],
+		["Escudo de Terra", "Pon Terra en un puesto alto de la columna para proteger lo que quede debajo. Bloquea 3 rocas pequeño, 4 mediano y 5 grande, y se rompe con la última. Si el aviso cae en una columna sin puesto, evita invertir allí hasta que pase."],
 	],
 	[
 		["Radiación · cada 8 s en ronda", "Cada pulso quita 6 HP a los árboles. Aqua reduce el daño a 3 HP para sus vecinos de arriba, abajo, izquierda y derecha. Venenum es inmune."],
@@ -99,11 +99,11 @@ static func como_jugar() -> Array:
 			["3. Refuerza", "La barra sobre cada árbol muestra su vida. Selecciónalo para ver su nivel y sus estadísticas. Pulsa Mejorar en la ficha o usa la acción Mejorar Árbol. La pala libera la parcela sin devolver el agua."],
 		]},
 		{"titulo": "Terreno y agua", "secciones": [
-			["Parcela seca", "El cuadrado marca una parcela para árboles de secano.", "parcela"],
-			["Puesto de Terra", "Las barras señalan lugares recomendados para bloquear el camino.", "puesto_terra"],
-			["Poza de Aqua", "Planta Aqua en las casillas con la gota azul.", "gota"],
-			["Pozo", "Guarda hasta cinco gotas durante la ronda. Confirma sobre la gota llena para recoger la reserva.", "gota", true],
-			["Entrada", "La puerta marca el inicio. Las flechas siguen el sentido del camino.", "entrada"],
+			["Parcela seca", "La tierra labrada marca una parcela para árboles de secano.", "parcela"],
+			["Puesto de Terra", "Las losas de piedra del camino señalan dónde conviene bloquearlo.", "puesto_terra"],
+			["Poza de Aqua", "Planta Aqua en las pozas de agua.", "gota"],
+			["Pozo", "Guarda hasta cinco gotas durante la ronda. Cuando el agua brilla, confirma sobre el pozo para recogerla.", "gota", true],
+			["Entrada", "La cueva marca por dónde salen las bestias. Las flechas siguen el sentido del camino.", "entrada"],
 			["Árbol Madre", "Defiende el árbol al final de la ruta. Las bestias que llegan le quitan vida.", "meta"],
 		]},
 		{"titulo": "Combate y controles", "secciones": [
