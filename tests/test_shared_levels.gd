@@ -87,7 +87,7 @@ func _run():
 		pause._continuar()
 		await process_frame
 		_check(not paused and level.pausa == null, "Resume must clear the inherited pause reference")
-		level._process(3.0)
+		level._process(level.hud.RECARGA_BASE)
 		_check(level.cargas[0] == 2, "Ability recharge must resume after pause")
 		level.cola_bestias.clear()
 		level.ronda_activa = false

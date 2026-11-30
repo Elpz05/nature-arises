@@ -28,15 +28,17 @@ const SEMILLAS := [
 	{"nombre": "Venenum", "costo": 10, "costos": [10, 12, 14], "rol": "100 de daño, 0.3 disparos/s. Veneno: 1 / 2 / 3 HP/s y lentitud 25 / 27 / 30% por 6 s. Alcance: 4 / 5 / 6 casillas."},
 ]
 
-const RECARGA_BASE := 3.0
+# Los poderes son un recurso táctico, no un clic continuo: una carga cada
+# 18 s (Glacies 24 s, Venenum 30 s).
+const RECARGA_BASE := 18.0
 const ATAQUES := [
 	{"nombre": "Natura", "dano": 10, "radio": 2.5, "capacidad": 2, "rol": "Inmoviliza 0.5 s. Sin efecto contra Flamma y Venenum."},
 	{"nombre": "Flamma", "dano": 20, "radio": 2.5, "capacidad": 3, "rol": "Quemadura: 10 HP/s por 3 s. Daño x2 a Glacies. Sin efecto contra Flamma y Aqua."},
 	{"nombre": "Aqua", "dano": 30, "radio": 3.0, "capacidad": 2, "rol": "Confusión por 6 s: ignora atajos. 50% de natación visual de 0.5 s. Daño x2 a Flamma. Sin efecto contra Aqua."},
 	{"nombre": "Terra", "dano": 50, "radio": 2.0, "capacidad": 2, "rol": "Mareo por 3 s: se detiene 0.5 s cada segundo. Sin efecto contra Terra."},
 	{"nombre": "Electricitas", "dano": 40, "radio": 2.5, "capacidad": 2, "rol": "Invierte la marcha 0.5 s. Sin efecto contra Electricitas."},
-	{"nombre": "Glacies", "dano": 10, "radio": 4.0, "capacidad": 3, "recarga": 6.0, "rol": "Congela 2 s. Daño x2 a Flamma y Aqua. Sin efecto contra Glacies."},
-	{"nombre": "Venenum", "dano": 100, "radio": 2.5, "capacidad": 2, "recarga": 10.0, "rol": "Vulnerabilidad: +1 por proyectil durante 6 s. Ralentiza 25% a 3 bestias al azar. Elimina Natura pequeño. Sin efecto contra Venenum."},
+	{"nombre": "Glacies", "dano": 10, "radio": 4.0, "capacidad": 3, "recarga": 24.0, "rol": "Congela 2 s. Daño x2 a Flamma y Aqua. Sin efecto contra Glacies."},
+	{"nombre": "Venenum", "dano": 100, "radio": 2.5, "capacidad": 2, "recarga": 30.0, "rol": "Vulnerabilidad: +1 por proyectil durante 6 s. Ralentiza 25% a 3 bestias al azar. Elimina Natura pequeño. Sin efecto contra Venenum."},
 ]
 
 @onready var barra: PanelContainer = $Barra

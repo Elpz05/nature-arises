@@ -12,6 +12,9 @@ func _check(ok: bool, message: String):
 
 func _level(index: int):
 	var level = load("res://escenas/escenas_niveles/nivel_%d.tscn" % index).instantiate()
+	# Recipe and order checks use the authored waves, without the campaign
+	# difficulty layer (covered by test_dificultad_campana).
+	level.escalar_campana = false
 	root.add_child(level)
 	level.set_process(false)
 	level.set_physics_process(false)

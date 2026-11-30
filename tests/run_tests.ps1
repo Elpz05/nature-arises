@@ -97,6 +97,8 @@ func _initialize():
 }
 
 $cases = @(Get-ChildItem -LiteralPath $PSScriptRoot -Filter 'test_*.gd' | Sort-Object Name)
+# With -File a comma list arrives as one string: split it.
+$TestName = @($TestName | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 if ($TestName.Count -gt 0) {
     foreach ($name in $TestName) {
         if ($name -notin $cases.BaseName) { throw "Unknown test: $name" }

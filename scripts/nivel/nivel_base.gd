@@ -106,9 +106,20 @@ var ronda := 1
 var ronda_activa := false
 const VELOCIDADES := [1.0, 2.0, 4.0, 8.0]
 const PASOS_VELOCIDAD := [8, 8, 16, 32]
+# Bestias extra por ronda en la campaña, como fracción del plan (índice = nivel).
+const REFUERZO_CAMPANA := [0.2, 0.7, 0.6, 0.5, 1.0, 0.6, 0.7, 1.4]
+# Vida extra de las bestias en la campaña (índice = nivel), sobre _ajuste_ronda.
+const VIDA_CAMPANA := [1.2, 1.45, 1.5, 1.15, 1.9, 1.3, 1.2, 1.8]
+# Velocidad extra (índice = nivel): presiona sin alargar las rondas.
+const VELOCIDAD_CAMPANA := [1.0, 1.0, 1.0, 1.0, 1.1, 1.15, 1.12, 1.4]
+# El desafío opcional repite su receta este número de veces.
+const REPETICIONES_DESAFIO := 2
 const REFUERZOS_FINALES := ["electricitas", "terra", "venenum", "aqua", "electricitas"]
 var velocidad_partida := 1.0
 var ajustes_campana_activos := true
+# Escalado de dificultad de la campaña (refuerzos, vida y velocidad extra y
+# desafío doble). Los tests de recetas lo apagan para comprobar el diseño base.
+var escalar_campana := true
 var _reloj_ui := -1.0
 var _bumper_pendiente: InputEventJoypadButton
 var _plazo_bumper := 0
@@ -785,6 +796,15 @@ func _expandir_receta(receta: Variant) -> Array[String]:
 	return plan
 
 func _ajuste_ronda(numero: int) -> Vector3:
+	var ajuste := _ajuste_ronda_base(numero)
+	# La ronda 1 queda tal cual se diseñó: es el calentamiento y coincide con la previa.
+	if escalar_campana and ajustes_campana_activos and _es_escena_campana() and numero > 1:
+		var indice := clampi(numero_nivel, 0, VIDA_CAMPANA.size() - 1)
+		ajuste.x *= VIDA_CAMPANA[indice]
+		ajuste.y *= VELOCIDAD_CAMPANA[indice]
+	return ajuste
+
+func _ajuste_ronda_base(numero: int) -> Vector3:
 	if not ajustes_campana_activos or not _es_escena_campana() or numero <= 1:
 		return Vector3.ONE
 	if numero_nivel == 0:
@@ -805,8 +825,15 @@ func _plan_de_ronda(numero: int, incluir_desafio: bool, mezclar: bool = false) -
 		plan.shuffle()
 	if ajustes_campana_activos and _es_escena_campana() and numero == 5 and numero_nivel >= 3:
 		plan.append(REFUERZOS_FINALES[numero_nivel - 3] + ":mediano")
+	var campana := escalar_campana and ajustes_campana_activos and _es_escena_campana()
+	if campana and numero > 1:
+		var base := plan.duplicate()
+		var extra := roundi(base.size() * REFUERZO_CAMPANA[clampi(numero_nivel, 0, REFUERZO_CAMPANA.size() - 1)])
+		for i in extra:
+			plan.append(base[i % base.size()])
 	if incluir_desafio and desafios_ronda.has(numero):
-		plan.append_array(_expandir_receta(desafios_ronda[numero]))
+		for i in REPETICIONES_DESAFIO if campana else 1:
+			plan.append_array(_expandir_receta(desafios_ronda[numero]))
 	return plan
 
 func _contar_bestias(plan: Array) -> Dictionary:
