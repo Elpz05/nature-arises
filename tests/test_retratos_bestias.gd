@@ -18,9 +18,7 @@ func _run():
 		for size in level.TAMANOS:
 			var portrait: Dictionary = PORTRAITS.bestia(scene, size)
 			var frame = portrait.textura
-			var phase := "medium" if size == "mediano" else "little"
-			if tipo == "flamma" and size == "grande":
-				phase = "big"
+			var phase: String = {"pequeno": "little", "mediano": "medium", "grande": "big"}[size]
 			var path := "res://sprites/beasts/%s/%s/idle/beast_%s_%s_idle.png" % [tipo, phase, tipo, phase]
 			_check(frame is AtlasTexture and frame.atlas.resource_path == path, "Portrait uses the correct species and phase: %s %s" % [tipo, size])
 			_check(frame.get_size() == Vector2(32, 32), "Portrait contains exactly one frame")

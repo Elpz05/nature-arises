@@ -49,7 +49,7 @@ func _run():
 			_check(enemy.sprite.texture.resource_path == expected_path, "Every medium beast uses its own second-phase sprite")
 			_check(enemy.sprite.hframes == 6 and enemy.sprite.get_rect().size == Vector2(32, 32), "Medium sprite sheets have six complete frames")
 			var zona: Rect2 = enemy._zona_dibujo(enemy.sprite.texture, enemy.sprite.hframes)
-			var lado: float = maxf(zona.size.x, zona.size.y) * enemy.sprite.scale.x
+			var lado: float = maxf(zona.size.x, zona.size.y) * absf(enemy.sprite.scale.x)
 			var cuadro := Vector2(enemy.sprite.texture.get_width() / float(enemy.sprite.hframes), enemy.sprite.texture.get_height())
 			_check(is_equal_approx(lado, enemy.TAMANO_VISUAL.mediano) and enemy.colision.scale.is_equal_approx(Vector2.ONE * 1.3), "Medium beasts draw at their readable size while keeping the collision scale")
 			_check((zona.get_center() + enemy.sprite.offset).is_equal_approx(cuadro / 2.0), "The drawn creature is centred on the road, not on its frame")
@@ -218,6 +218,27 @@ func _run():
 	await physics_frame
 	_check(live_tree.congelado_por_aura, "Actual physics ticks automatically apply cold aura")
 	live_level.free()
+	# Facing: the sprites face right and mirror when the road turns left.
+	var campaign = load("res://escenas/escenas_niveles/nivel_0.tscn").instantiate()
+	root.add_child(campaign)
+	campaign.set_process(false)
+	var camino: Array = campaign._celdas_de(campaign.puntos_ruta)
+	var derecha := -1
+	var izquierda := -1
+	for i in camino.size() - 1:
+		var paso: Vector2i = camino[i + 1] - camino[i]
+		if paso == Vector2i.RIGHT and derecha < 0:
+			derecha = i
+		if paso == Vector2i.LEFT and izquierda < 0:
+			izquierda = i
+	for caso in [[derecha, 1.0, "right"], [izquierda, -1.0, "left"]]:
+		var walker = _enemy(campaign, "natura", caso[0] * 64.0 + 16.0, "mediano")
+		walker._physics_process(0.2)
+		_check(signf(walker.sprite.scale.x) == caso[1] and walker.mirando == caso[1], "A beast walking %s faces %s" % [caso[2], caso[2]])
+		var ancho: float = absf(walker.sprite.scale.x)
+		walker._orientar(0.0)
+		_check(absf(walker.sprite.scale.x) == ancho and walker.mirando == caso[1], "Vertical steps keep the last facing and size")
+	campaign.free()
 	save.slot_actual = previous_slot
 	await process_frame
 	print("Beast completion checks: %s" % ("PASS" if failures == 0 else "%d FAILED" % failures))

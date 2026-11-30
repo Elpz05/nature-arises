@@ -48,7 +48,15 @@ const SPRITES_MEDIANOS := {
 	"terra": preload("res://sprites/beasts/terra/medium/idle/beast_terra_medium_idle.png"),
 	"venenum": preload("res://sprites/beasts/venenum/medium/idle/beast_venenum_medium_idle.png"),
 }
-const SPRITE_FLAMMA_GRANDE = preload("res://sprites/beasts/flamma/big/idle/beast_flamma_big_idle.png")
+const SPRITES_GRANDES := {
+	"natura": preload("res://sprites/beasts/natura/big/idle/beast_natura_big_idle.png"),
+	"aqua": preload("res://sprites/beasts/aqua/big/idle/beast_aqua_big_idle.png"),
+	"electricitas": preload("res://sprites/beasts/electricitas/big/idle/beast_electricitas_big_idle.png"),
+	"flamma": preload("res://sprites/beasts/flamma/big/idle/beast_flamma_big_idle.png"),
+	"glacies": preload("res://sprites/beasts/glacies/big/idle/beast_glacies_big_idle.png"),
+	"terra": preload("res://sprites/beasts/terra/big/idle/beast_terra_big_idle.png"),
+	"venenum": preload("res://sprites/beasts/venenum/big/idle/beast_venenum_big_idle.png"),
+}
 const DURACION_FOTOGRAMA := 0.25
 # Tamaño en pantalla del dibujo de cada talla (px del tablero, casilla de 64 y
 # camino de ~46): se lee de un vistazo sin desbordar el camino.
@@ -57,19 +65,25 @@ const TAMANO_VISUAL := {"pequeno": 36.0, "mediano": 44.0, "grande": 52.0}
 # del fotograma de 32). Precalculada: leer píxeles en tiempo de ejecución
 # retiene texturas. Si se cambia un sprite, recalcular con su get_used_rect().
 const ZONAS_DIBUJO := {
+	"res://sprites/beasts/aqua/big/idle/beast_aqua_big_idle.png": Rect2(4, 3, 24, 28),
 	"res://sprites/beasts/aqua/little/idle/beast_aqua_little_idle.png": Rect2(9, 18, 12, 13),
 	"res://sprites/beasts/aqua/medium/idle/beast_aqua_medium_idle.png": Rect2(6, 13, 20, 18),
+	"res://sprites/beasts/electricitas/big/idle/beast_electricitas_big_idle.png": Rect2(2, 0, 28, 31),
 	"res://sprites/beasts/electricitas/little/idle/beast_electricitas_little_idle.png": Rect2(7, 11, 15, 20),
 	"res://sprites/beasts/electricitas/medium/idle/beast_electricitas_medium_idle.png": Rect2(3, 5, 24, 26),
 	"res://sprites/beasts/flamma/big/idle/beast_flamma_big_idle.png": Rect2(1, 0, 27, 31),
 	"res://sprites/beasts/flamma/little/idle/beast_flamma_little_idle.png": Rect2(3, 12, 18, 19),
 	"res://sprites/beasts/flamma/medium/idle/beast_flamma_medium_idle.png": Rect2(1, 2, 25, 29),
+	"res://sprites/beasts/glacies/big/idle/beast_glacies_big_idle.png": Rect2(3, 0, 27, 31),
 	"res://sprites/beasts/glacies/little/idle/beast_glacies_little_idle.png": Rect2(8, 18, 14, 13),
 	"res://sprites/beasts/glacies/medium/idle/beast_glacies_medium_idle.png": Rect2(6, 9, 20, 22),
+	"res://sprites/beasts/natura/big/idle/beast_natura_big_idle.png": Rect2(2, 0, 29, 31),
 	"res://sprites/beasts/natura/little/idle/beast_natura_little_idle.png": Rect2(6, 14, 16, 17),
 	"res://sprites/beasts/natura/medium/idle/beast_natura_medium_idle.png": Rect2(4, 8, 22, 23),
+	"res://sprites/beasts/terra/big/idle/beast_terra_big_idle.png": Rect2(2, 0, 30, 31),
 	"res://sprites/beasts/terra/little/idle/beast_terra_little_idle.png": Rect2(6, 15, 17, 16),
 	"res://sprites/beasts/terra/medium/idle/beast_terra_medium_idle.png": Rect2(5, 5, 24, 26),
+	"res://sprites/beasts/venenum/big/idle/beast_venenum_big_idle.png": Rect2(2, 0, 28, 31),
 	"res://sprites/beasts/venenum/little/idle/beast_venenum_little_idle.png": Rect2(4, 15, 22, 16),
 	"res://sprites/beasts/venenum/medium/idle/beast_venenum_medium_idle.png": Rect2(3, 11, 28, 20),
 }
@@ -288,9 +302,8 @@ func obtener_visual(talla: String) -> Dictionary:
 	var visual := get_node("Sprite2D") as Sprite2D
 	if tex != null:
 		return {"textura": tex, "fotogramas": 1, "animado": false, "tinte": visual.modulate * visual.self_modulate}
-	var tira: Texture2D = SPRITES_MEDIANOS.get(tipo) if talla == "mediano" else SPRITES_PEQUENOS.get(tipo)
-	if tipo == "flamma" and talla == "grande":
-		tira = SPRITE_FLAMMA_GRANDE
+	var tiras: Dictionary = {"pequeno": SPRITES_PEQUENOS, "mediano": SPRITES_MEDIANOS, "grande": SPRITES_GRANDES}[talla]
+	var tira: Texture2D = tiras.get(tipo)
 	if tira != null:
 		@warning_ignore("integer_division")
 		return {"textura": tira, "fotogramas": tira.get_width() / 32, "animado": true, "tinte": visual.self_modulate}
@@ -311,11 +324,23 @@ func _aplicar_sprite():
 		var zona := _zona_dibujo(visual.textura, visual.fotogramas)
 		var cuadro := Vector2(visual.textura.get_width() / float(visual.fotogramas), visual.textura.get_height())
 		sprite.scale = Vector2.ONE * TAMANO_VISUAL[tamano] / maxf(zona.size.x, zona.size.y)
+		sprite.scale.x *= mirando
 		sprite.offset = cuadro / 2.0 - zona.get_center()
 	elif {"pequeno": textura_pequeno, "mediano": textura_mediano, "grande": textura_grande}[tamano] != null:
 		sprite.scale = escala_sprite_base
 	else:
 		sprite.scale = escala_sprite_base * escala
+
+# Los sprites miran a la derecha: al avanzar hacia la izquierda se reflejan.
+# En tramos verticales se conserva la última orientación. Se refleja con la
+# escala, así la criatura sigue centrada en el camino (el offset también gira).
+var mirando := 1.0
+
+func _orientar(desplazamiento_x: float):
+	if absf(desplazamiento_x) < 0.01:
+		return
+	mirando = signf(desplazamiento_x)
+	sprite.scale.x = absf(sprite.scale.x) * mirando
 
 static func _zona_dibujo(textura: Texture2D, fotogramas: int) -> Rect2:
 	return ZONAS_DIBUJO.get(textura.resource_path, Rect2(Vector2.ZERO, Vector2(textura.get_width() / float(fotogramas), textura.get_height())))
@@ -365,10 +390,12 @@ func _physics_process(delta: float):
 		_finalizar_efecto(delta, estado_anterior)
 		return
 	var seguidor := get_parent() as PathFollow2D
+	var x_antes := global_position.x
 	var siguiente: float = seguidor.progress + avance
 	if resolver_avance.is_valid():
 		siguiente = resolver_avance.call(self, seguidor.progress, siguiente)
 	seguidor.progress = maxf(0.0, siguiente)
+	_orientar(global_position.x - x_antes)
 	_finalizar_efecto(delta, estado_anterior)
 	if seguidor.progress_ratio >= 1.0:
 		muerto = true
