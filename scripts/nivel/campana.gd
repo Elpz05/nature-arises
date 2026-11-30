@@ -180,9 +180,9 @@ const MUSICA := [
 	"res://audios/nivel_musica/nivel_0/Forest 03.ogg",
 	"res://audios/nivel_musica/nivel_1/Beach_01.ogg",
 	"res://audios/nivel_musica/nivel_2/Swamp 01.ogg",
-	"res://audios/nivel_musica/nivel_3/energystorm.mp3",
+	"res://audios/nivel_musica/nivel_3/welcome_to_com_mecha.mp3",
 	"res://audios/nivel_musica/nivel_4/Desert 01.ogg",
-	"res://audios/nivel_musica/nivel_5/Snow 02.ogg",
+	"res://audios/nivel_musica/nivel_5/a_wintertale.mp3",
 	"res://audios/nivel_musica/nivel_6/lasso_lady.ogg",
 	"res://audios/nivel_musica/nivel_7/song21.mp3",
 ]

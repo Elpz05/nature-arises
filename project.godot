@@ -11,9 +11,11 @@ config_version=5
 [application]
 
 config/name="Nature Arises v0.1.0 - Pre-Alpha"
-run/main_scene="uid://bqsq2ae8fd0nt"
+run/main_scene="res://escenas/escenas_menu/intro_estudio.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
-config/icon="res://icon.svg"
+config/icon="res://branding/icono_juego.svg"
+boot_splash/bg_color=Color(0.0627, 0.1137, 0.1255, 1)
+boot_splash/image="res://branding/terrapulse_studios.png"
 
 [audio]
 

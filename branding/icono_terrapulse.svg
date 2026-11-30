@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- Icono de Nature Arises · TerraPulse Studios: árbol con raíces y línea de pulso. -->
+  <defs>
+    <radialGradient id="fondo" cx="50%" cy="42%" r="70%">
+      <stop offset="0" stop-color="#16302c"/>
+      <stop offset="1" stop-color="#0a1416"/>
+    </radialGradient>
+    <linearGradient id="hoja" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7cf0a0"/>
+      <stop offset="1" stop-color="#2fa968"/>
+    </linearGradient>
+    <linearGradient id="tronco" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3fbf7a"/>
+      <stop offset="1" stop-color="#1f6e4a"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="url(#fondo)"/>
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="none" stroke="#2fa968" stroke-opacity="0.55" stroke-width="6"/>
+
+  <!-- Raíces -->
+  <g fill="none" stroke="url(#tronco)" stroke-width="9" stroke-linecap="round">
+    <path d="M128 168 C120 186 100 196 78 204"/>
+    <path d="M128 168 C136 186 156 196 178 204"/>
+    <path d="M128 172 C126 190 120 204 112 214"/>
+    <path d="M128 172 C130 190 136 204 144 214"/>
+  </g>
+
+  <!-- Tronco -->
+  <path d="M116 178 L120 120 L136 120 L140 178 Z" fill="url(#tronco)"/>
+
+  <!-- Copa: hojas en rombo -->
+  <g fill="url(#hoja)">
+    <path d="M128 30 l14 18 -14 18 -14 -18 z"/>
+    <path d="M92 48 l13 16 -13 16 -13 -16 z"/>
+    <path d="M164 48 l13 16 -13 16 -13 -16 z"/>
+    <path d="M62 78 l13 15 -13 15 -13 -15 z"/>
+    <path d="M194 78 l13 15 -13 15 -13 -15 z"/>
+    <path d="M100 82 l14 17 -14 17 -14 -17 z"/>
+    <path d="M156 82 l14 17 -14 17 -14 -17 z"/>
+    <path d="M128 70 l12 15 -12 15 -12 -15 z"/>
+    <path d="M74 112 l12 13 -12 13 -12 -13 z"/>
+    <path d="M182 112 l12 13 -12 13 -12 -13 z"/>
+  </g>
+
+  <!-- Línea de pulso: halo ancho y trazo claro encima -->
+  <path d="M40 124 L94 124 L108 84 L124 168 L140 96 L152 124 L164 124 L172 108 L180 124 L216 124" fill="none" stroke="#3fe0a8" stroke-opacity="0.35" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 124 L94 124 L108 84 L124 168 L140 96 L152 124 L164 124 L172 108 L180 124 L216 124" fill="none" stroke="#b6ffe6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="40" cy="124" r="8" fill="#b6ffe6"/>
+  <circle cx="216" cy="124" r="8" fill="#b6ffe6"/>
+</svg>
