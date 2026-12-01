@@ -4,14 +4,55 @@ extends Node
 signal hud_debug_cambiado(activo: bool)
 signal numeros_dano_cambiado(activo: bool)
 signal escala_ui_cambiada(porcentaje: int)
+signal pantalla_completa_cambiada(activa: bool)
 
 const RUTA_CONFIG = "user://ajustes.cfg"
 const ESCALAS_UI := [100, 125, 150]
 const BUSES_AUDIO := {"master": "Master", "music": "Music", "sfx": "SFX", "ambience": "Ambience"}
 var config = ConfigFile.new()
 
+# Ventana por defecto cuando no está a pantalla completa: siempre cabe en el
+# escritorio (con su barra de título y la barra de tareas) y se puede redimensionar.
+const VENTANA := Vector2i(1600, 900)
+const FRACCION_MAXIMA_ESCRITORIO := 0.9
+
 func _ready() -> void:
 	cargar_ajustes()
+	aplicar_pantalla.call_deferred()
+
+# F11 o Alt+Intro alternan la pantalla completa en cualquier momento.
+func _input(event: InputEvent) -> void:
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	var tecla: Key = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+	if tecla == KEY_F11 or (tecla in [KEY_ENTER, KEY_KP_ENTER] and event.alt_pressed):
+		establecer_pantalla_completa(not pantalla_completa_activa())
+		get_viewport().set_input_as_handled()
+
+# El juego exportado arranca a pantalla completa; desde el editor, en ventana.
+func pantalla_completa_activa() -> bool:
+	var activa: Variant = config.get_value("pantalla", "completa", OS.has_feature("template"))
+	return activa if activa is bool else OS.has_feature("template")
+
+func establecer_pantalla_completa(activa: bool) -> void:
+	config.set_value("pantalla", "completa", activa)
+	guardar_ajustes()
+	aplicar_pantalla()
+	pantalla_completa_cambiada.emit(activa)
+
+func aplicar_pantalla() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var ventana := get_window()
+	if pantalla_completa_activa():
+		ventana.mode = Window.MODE_FULLSCREEN
+		return
+	ventana.mode = Window.MODE_WINDOWED
+	var escritorio := DisplayServer.screen_get_usable_rect(ventana.current_screen)
+	var maximo := Vector2(escritorio.size) * FRACCION_MAXIMA_ESCRITORIO
+	var escala := minf(1.0, minf(maximo.x / VENTANA.x, maximo.y / VENTANA.y))
+	ventana.size = Vector2i(Vector2(VENTANA) * escala)
+	ventana.position = escritorio.position + (escritorio.size - ventana.size) / 2
 
 func hud_debug_activo() -> bool:
 	var activo: Variant = config.get_value("interfaz", "hud_debug", false)

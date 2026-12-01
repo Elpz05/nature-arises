@@ -28,6 +28,18 @@ func _ready() -> void:
 	boton_hud_debug.visible = OS.is_debug_build()
 	boton_numeros_dano.set_pressed_no_signal(Ajustes.numeros_dano_activos())
 	boton_numeros_dano.toggled.connect(Ajustes.establecer_numeros_dano)
+	var boton_pantalla := boton_numeros_dano.duplicate(0) as CheckButton
+	boton_pantalla.name = "PantallaCompleta"
+	boton_pantalla.unique_name_in_owner = false
+	boton_pantalla.text = "Pantalla completa (F11)"
+	boton_pantalla.tooltip_text = "Alterna entre pantalla completa y ventana. También con F11 o Alt+Intro."
+	boton_pantalla.set_pressed_no_signal(Ajustes.pantalla_completa_activa())
+	boton_pantalla.toggled.connect(Ajustes.establecer_pantalla_completa)
+	Ajustes.pantalla_completa_cambiada.connect(func(activa: bool):
+		if is_instance_valid(boton_pantalla):
+			boton_pantalla.set_pressed_no_signal(activa)
+	)
+	boton_numeros_dano.add_sibling(boton_pantalla)
 	_crear_control_ambiente()
 	crear_encabezado()
 	for accion in ControlesManager.acciones_configurables:
