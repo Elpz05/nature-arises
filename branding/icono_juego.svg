@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- Icono de Nature Arises: el Árbol Madre frente a un espíritu de fuego. -->
+  <defs>
+    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7ad3ee"/>
+      <stop offset="1" stop-color="#c9eef7"/>
+    </linearGradient>
+    <clipPath id="marco"><rect x="8" y="8" width="240" height="240" rx="48"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#marco)">
+    <rect x="8" y="8" width="240" height="240" fill="url(#cielo)"/>
+    <!-- Nubes -->
+    <g fill="#ffffff" opacity="0.85">
+      <circle cx="58" cy="52" r="16"/><circle cx="78" cy="46" r="20"/><circle cx="98" cy="54" r="14"/>
+    </g>
+    <!-- Suelo de hierba -->
+    <path d="M8 206 Q70 186 128 198 T248 196 L248 248 L8 248 Z" fill="#3f9a3a"/>
+    <path d="M8 222 Q90 204 160 216 T248 214 L248 248 L8 248 Z" fill="#2f7d2e"/>
+
+    <!-- Espíritu de fuego (izquierda, más pequeño, al acecho) -->
+    <path d="M58 206 C30 202 26 170 40 150 C42 164 50 166 52 158 C50 140 60 122 74 112 C70 130 80 140 86 132 C96 152 96 186 80 200 C74 206 66 207 58 206 Z"
+      fill="#f04b2a" stroke="#4a1608" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M60 200 C46 196 44 178 52 166 C56 176 62 174 64 168 C66 158 72 150 78 146 C78 160 84 168 84 176 C84 190 74 202 60 200 Z" fill="#ffc23a"/>
+    <path d="M56 178 l9 -5 l2 8 z" fill="#4a1608"/>
+    <path d="M70 172 l9 -2 l-1 8 z" fill="#4a1608"/>
+
+    <!-- Árbol Madre: tronco con cara -->
+    <path d="M140 210 C142 180 146 160 150 140 L188 140 C192 160 196 180 198 210 Z"
+      fill="#a8734a" stroke="#4a2c16" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M152 210 C150 196 156 176 160 166" fill="none" stroke="#7d5232" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="160" cy="172" r="7" fill="#2a170a"/>
+    <circle cx="180" cy="172" r="7" fill="#2a170a"/>
+    <circle cx="162" cy="170" r="2" fill="#ffffff"/>
+    <circle cx="182" cy="170" r="2" fill="#ffffff"/>
+
+    <!-- Copa redondeada -->
+    <g stroke="#14421c" stroke-width="5">
+      <circle cx="138" cy="112" r="32" fill="#2f9a46"/>
+      <circle cx="202" cy="112" r="30" fill="#2f9a46"/>
+      <circle cx="168" cy="80" r="40" fill="#38ad52"/>
+      <circle cx="146" cy="134" r="22" fill="#2a8a3f"/>
+      <circle cx="194" cy="136" r="22" fill="#2a8a3f"/>
+    </g>
+    <!-- Tapa interior para unir los círculos sin líneas cruzadas -->
+    <g fill="#36a74f">
+      <circle cx="168" cy="108" r="34"/>
+      <circle cx="148" cy="112" r="22"/>
+      <circle cx="192" cy="112" r="22"/>
+    </g>
+    <!-- Brillos -->
+    <g fill="#7ee08a">
+      <circle cx="152" cy="68" r="9"/>
+      <circle cx="128" cy="100" r="6"/>
+      <circle cx="190" cy="90" r="6"/>
+    </g>
+    <!-- Brote-látigo verde, como en el arte del menú -->
+    <path d="M196 64 C214 44 226 36 236 40" fill="none" stroke="#1e7d2a" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="236" cy="40" r="9" fill="#6ff07a" stroke="#1e7d2a" stroke-width="4"/>
+  </g>
+
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="none" stroke="#14421c" stroke-width="8"/>
+</svg>

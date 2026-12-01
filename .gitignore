@@ -15,3 +15,5 @@ data_*/
 .vscode/
 .vs/
 *.tmp
+# Ejecutables exportados
+builds/

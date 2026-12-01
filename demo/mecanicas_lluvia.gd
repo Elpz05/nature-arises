@@ -63,6 +63,7 @@ func _configurar_nivel():
 	rutas_adicionales = [catalogo.ATAJO_FLAMMA]
 	celdas_geiser.assign(geiseres_laboratorio)
 	limitar_plantado = false
+	terra_solo_puestos = false
 	desafios_ronda.clear()
 	celdas_inundadas.assign(agua_laboratorio)
 	if clima == "radiacion":
