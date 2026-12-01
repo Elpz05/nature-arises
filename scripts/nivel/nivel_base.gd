@@ -384,10 +384,9 @@ func _crear_hud():
 		hud.leyenda_terreno = leyenda
 	if not titulo_nivel.is_empty():
 		hud.mostrar_mision("%d/%d · %s" % [numero_nivel + 1, Guardado.NIVELES.size(), titulo_nivel], consejo_nivel)
-	if Guardado.todo_desbloqueado():
-		hud.SEMILLAS_ACTIVAS = Guardado.plantas_activas()
-		hud.ATAQUES_ACTIVOS = Guardado.ataques_activos()
-	elif Guardado.slot_actual < 0:
+	# Sin partida (nivel abierto directamente) se usan las herramientas que la
+	# campaña tendría en este punto.
+	if Guardado.slot_actual < 0:
 		var disponibles: Dictionary = preload("res://scripts/nivel/campana.gd").disponibles_para_nivel(numero_nivel)
 		hud.SEMILLAS_ACTIVAS = disponibles.plantas
 		hud.ATAQUES_ACTIVOS = disponibles.ataques

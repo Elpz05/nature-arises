@@ -27,6 +27,8 @@ func _ready():
 		if existe(i):
 			_registrar_descubrimientos(leer(i))
 
+# Campaña terminada alguna vez en este perfil: completa el Códice (enciclopedia).
+# No desbloquea herramientas: cada partida usa solo lo que ha ganado.
 func todo_desbloqueado() -> bool:
 	return _codice.get_value("progreso", "completada", false) == true
 
@@ -289,8 +291,6 @@ func escena_para_nivel(n: int) -> String:
 	return ESCENA_SLOTS
 
 func plantas_activas() -> Array:
-	if todo_desbloqueado():
-		return range(TOTAL_PLANTAS)
 	datos = validar_datos(datos)
 	return datos.plantas.duplicate()
 
@@ -300,8 +300,6 @@ func desbloquear(indices: Array) -> void:
 	guardar()
 
 func ataques_activos() -> Array:
-	if todo_desbloqueado():
-		return range(TOTAL_ATAQUES)
 	datos = validar_datos(datos)
 	return datos.ataques.duplicate()
 

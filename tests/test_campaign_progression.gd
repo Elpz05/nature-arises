@@ -90,7 +90,7 @@ func _probar_transicion_en_disco(save, temp_path: String):
 	_check(save.todo_desbloqueado(), "A profile reload survives deletion of the completed slot")
 	save.entrar(slot)
 	await scene_changed
-	_check(current_scene.numero_nivel == 0 and current_scene.hud.SEMILLAS_ACTIVAS == range(7) and current_scene.hud.ATAQUES_ACTIVOS == range(7), "A genuinely new slot starts at Level 1 with all tools")
+	_check(current_scene.numero_nivel == 0 and current_scene.hud.SEMILLAS_ACTIVAS == [0] and current_scene.hud.ATAQUES_ACTIVOS == [0], "A genuinely new slot starts at Level 1 with only the starting tools, even after a profile completion")
 	for especie in ["natura", "flamma", "aqua", "terra", "electricitas", "glacies", "venenum"]:
 		_check(save.entrada_descubierta("bestias", especie), "The reloaded profile reveals every bestiary entry")
 	save.borrar(slot)
@@ -208,7 +208,7 @@ func _run():
 	singleton._codice = recargado
 	singleton.slot_actual = -1
 	singleton.datos = singleton.datos_nuevos()
-	_check(singleton.plantas_activas() == range(7) and singleton.ataques_activos() == range(7), "A fresh save inherits all tools after campaign completion")
+	_check(singleton.plantas_activas() == [0] and singleton.ataques_activos() == [0], "A fresh save does not inherit tools from a completed campaign")
 	profile.completar_nivel(0)
 	_check(profile.datos.nivel_actual == 8 and profile.datos.plantas == [0, 1, 2, 3, 4, 5, 6] and profile.datos.ataques == [0, 1, 2, 3, 4, 5, 6], "Replay cannot regress progress or duplicate earned rewards")
 	_check(profile.escena_para_nivel(8) == profile.ESCENA_CAMPANA and profile.escena_para_nivel(2) == profile.NIVELES[2], "Resume routing reaches new content or the actual final outcome")
