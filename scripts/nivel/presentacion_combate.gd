@@ -22,12 +22,12 @@ const ALERTAS := {
 	"derrumbe": preload("res://audios/p2/aviso_derrumbe.wav"),
 	"radiacion": preload("res://audios/p2/aviso_radiacion.wav"),
 }
+# Ambiente de fondo por clima. La tormenta (nivel 4) y la ventisca (nivel 6)
+# no llevan: sus pistas eran ruido blanco que tapaba la música del nivel.
 const AMBIENTES := {
-	"tormenta": preload("res://audios/p2/ambiente_tormenta.ogg"),
 	"volcan": preload("res://audios/p2/ambiente_volcan.ogg"),
-	"ventisca": preload("res://audios/p2/ambiente_ventisca.ogg"),
 }
-const GANANCIA_AMBIENTE := {"tormenta": -19.0, "volcan": -19.0, "ventisca": -18.0}
+const GANANCIA_AMBIENTE := {"volcan": -19.0}
 
 var activo := true
 var clima := ""
